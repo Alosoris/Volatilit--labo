@@ -1614,6 +1614,8 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
           <div class="presets" id="vWin" role="group" aria-label="Fenêtre de calcul">
             <button type="button" data-w="30">30</button><button type="button" data-w="90" class="on">90</button><button type="button" data-w="180">180</button><button type="button" data-w="365">365</button>
           </div>
+          <div class="ctl-head"><label for="vWinR">Nombre de bougies</label><b class="v-num" id="vWinN"></b></div>
+          <input id="vWinR" type="range" min="7" max="365" step="1" value="90" aria-label="Nombre de bougies de la fenêtre">
         </div>
         <div class="ctl">
           <div class="ctl-head"><label for="vLam">EWMA : λ</label><b class="v-num" id="vLamN"></b></div>
@@ -1729,6 +1731,8 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       <p>Toutes les formules supposent un prix sans tendance. Sur une semaine, la tendance est faible par rapport à la volatilité, mais ce n'est plus vrai sur plusieurs mois.</p>
       <h3 id="sec-9-5">9.5 Les actions tokénisées</h3>
       <p>Le QQQ tokénisé s'échange aussi le week-end, mais il y bouge 2 à 3 fois moins qu'en semaine, alors que la bourse est fermée. Faut-il alors annualiser avec 365 jours ou avec 252 ? Les deux choix se défendent. Au Nasdaq, Parkinson et Garman-Klass donnent aussi une volatilité nettement plus basse que close-to-close, car ils ne voient pas les écarts entre la clôture d'un jour et l'ouverture du lendemain.</p>
+      <h3 id="sec-9-6">9.6 Le score d'efficacité est simplifié</h3>
+      <p>Le score du <a class="chref" href="#c6">chapitre 6</a> sert à comparer les estimateurs entre eux, mais il ne mesure pas un gain. Il ne tient compte ni de la TVL (donc de la part de la liquidité du pool que représente la position), ni du volume échangé chaque jour, ni du niveau des frais du pool, ni de la perte par rapport à une simple détention des jetons, ni des coûts de réajustement (gas, frais d'échange). Il suppose aussi qu'un jour où la clôture est dans la plage vaut autant qu'un autre (<a class="chref" href="#sec-6-4">6.4</a>). Un bon score ne garantit donc pas qu'une position soit rentable : ces variables seront étudiées dans la suite du travail.</p>
     </div>
   </section>
 
@@ -2509,11 +2513,12 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     $('vPool').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===S.pool));
     $('vSrc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.src));
     $('vWin').querySelectorAll('button').forEach(b=>{ const w=+b.dataset.w; b.disabled = w>n-1; b.classList.toggle('on',w===S.win); });
+    { const r=$('vWinR'), mx=Math.min(n-1,730); r.max=String(mx); if(+r.value!==S.win) r.value=String(S.win); $('vWinN').textContent=S.win+' bougies'+(D[S.pool]&&S.src==='lg'&&D[S.pool].lgN===252?' (jours de bourse)':''); if(window.paintSliders) window.paintSliders(); }
     $('vEst').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.e===S.est); if(b.dataset.e==='dv'){ b.disabled=!D[S.pool].dvol; b.title=b.disabled?'Le DVOL n\'existe que pour le bitcoin et l\'ether (pools ETH / USDC, WBTC / USDC et WBTC / ETH).':''; } });
     document.querySelectorAll('.v-dvleg').forEach(x=>x.hidden=!D[S.pool].dvol);
     $('vHz').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.h===S.hz));
       }
-  function fixWin(){ const n=series(S.pool,S.src).n; if(S.win>n-1){ const ok=[...$('vWin').querySelectorAll('button')].map(b=>+b.dataset.w).filter(w=>w<=n-1); S.win=ok.length?Math.max(...ok):n-1; } }
+  function fixWin(){ const n=series(S.pool,S.src).n; if(S.win>Math.min(n-1,730)){ const ok=[...$('vWin').querySelectorAll('button')].map(b=>+b.dataset.w).filter(w=>w<=n-1); S.win=ok.length?Math.max(...ok):n-1; } }
   function update(){
     const dvOk=!!D[S.pool].dvol; EST=ALL_EST.filter(e=>e.k!=='dv'||dvOk); if(!dvOk&&S.est==='dv') S.est='cc';
     fixWin(); M=compute(); const s=M.s; M.rg=range(M.an[S.est]); M.rg.P0=s.c[s.n-1];
@@ -2531,6 +2536,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   $('vEst').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; S.est=b.dataset.e; update(); });
   $('vHz').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.hz=+b.dataset.h; update(); });
   $('vLam').addEventListener('input',e=>{ S.lam=+e.target.value; update(); });
+  $('vWinR').addEventListener('input',e=>{ S.win=Math.max(7,+e.target.value); update(); });
   $('vReb').addEventListener('change',e=>{ S.reb=e.target.checked; update(); });
   $('vP').addEventListener('input',e=>{ S.p=+e.target.value/100; update(); });
 
