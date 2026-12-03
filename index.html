@@ -2382,7 +2382,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     const vl=M[sel.k][n-1]*M.sq; if(isFinite(vl)){ ctx.font='600 11px '+col('--f-body'); ctx.fillStyle=col(sel.c); ctx.textAlign='left'; ctx.fillText(pc(vl),x0+6,V.Y(vl)+4); }
     // survol : même jour dans les deux panneaux
     const cr=cross(ctx,F,h); if(cr){ const i=cr.i;
-      dot(ctx,cr.x,F.Y(s.c[i]),5,col('--ink'),col('--surface'));
+      dot(ctx,cr.x,F.Y(s.c[i]),5,col('--accent'),col('--surface'));
       tip(ctx,cr.x,F.Y(s.c[i]),w-PAD.r,split,[[dLong(s.dates[i])],['O  '+fpx(s.o[i])],['H  '+fpx(s.h[i])],['L  '+fpx(s.l[i])],['C  '+fpx(s.c[i])],['ln(H/L)  '+pc(Math.log(s.h[i]/s.l[i]),2)]]);
       const rows=[['σ annualisée']]; let yy=null;
       EST.forEach(e=>{ const v=M[e.k][i]*M.sq; if(isFinite(v)){ dot(ctx,cr.x,V.Y(v),3.2,col(e.c)); if(e.k===S.est) yy=V.Y(v); } rows.push([e.n+'  '+(isFinite(v)?pc(v):'—'),col(e.c)]); });
@@ -2398,7 +2398,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       ctx.fillStyle=hexA(cl,.16); ctx.fillRect(x0,y0,x1-x0,y1-y0); ctx.strokeStyle=hexA(cl,.75); ctx.lineWidth=1; ctx.strokeRect(x0+.5,y0+.5,Math.max(0,x1-x0-1),y1-y0-1);
       if(b.exitDay>=0){ const xe=F.X(b.exitDay); dot(ctx,xe,F.Y(s.c[b.exitDay]),2.6,Rd); } });
     bodies(ctx,F,s); priceArea(ctx,F,s.c,h);
-    const cr=cross(ctx,F,h); if(cr){ const i=cr.i; dot(ctx,cr.x,F.Y(s.c[i]),4.5,col('--ink'),col('--surface'));
+    const cr=cross(ctx,F,h); if(cr){ const i=cr.i; dot(ctx,cr.x,F.Y(s.c[i]),4.5,col('--accent'),col('--surface'));
       const b=B.find(b=>i>=b.t&&i<b.t1)||B.find(b=>i===b.t1);
       const rows=[[dLong(s.dates[i])]];
       if(b){ rows.push(['plage posée le '+dLong(s.dates[b.t])]); rows.push(['σ = '+pc(b.sig)+' · ['+fpx(b.dn)+' ; '+fpx(b.up)+']']);
