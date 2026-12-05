@@ -2122,7 +2122,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     const NS='http://www.w3.org/2000/svg', world=document.getElementById('hcWorld'), path=document.getElementById('hcPath'),
       gB=document.getElementById('hcBoxes'), gE=document.getElementById('hcExits'), dot=document.getElementById('hcDot');
     if(!world||!path||!dot) return;
-    const XH=262, XL=0, STEP=4, W=64, V=30, MID=80, LO=42, HI=120, Z=1.45;
+    const XH=262, XL=0, STEP=4, W=64, V=30, MID=80, LO=42, HI=120, Z=1.38;
     let s=0, pts=[], y=MID, sig=6.5, boxes=[], lastBox=-1e9;
     const rnd=()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
     function step(x){
