@@ -1157,7 +1157,7 @@ nav.side .side-title{color:var(--accent)!important;font-family:"Inter Tight","In
 .v-switch input:focus-visible+.v-sw{outline:2px solid var(--accent);outline-offset:2px}
 .bt-tab.bt-5 .bt-r{grid-template-columns:minmax(110px,1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1fr)}
 .bt-v.bt-best{color:var(--accent)}
-.gsl-fill{background:var(--accent)!important}.math.deriv.sec:not(.open)+.f-leg{display:none}.hc-box{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.8);stroke-width:1;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path 700ms cubic-bezier(.23,1,.32,1),opacity 200ms cubic-bezier(.23,1,.32,1),fill 200ms ease}.hc-box.on{opacity:1;clip-path:inset(0 0 0 0)}.hc-box.out{fill:rgba(255,255,255,.05);stroke-dasharray:3 3}.hc-ex{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform:scale(.9);transform-box:fill-box;transform-origin:center;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1)}.hc-ex.on{opacity:1;transform:none}#hcScene{transition:opacity 450ms cubic-bezier(.23,1,.32,1)}#hcScene.fade{opacity:0}#hcScene.reset *{transition:none!important}.hc-dot{transition:none}
+.gsl-fill{background:var(--accent)!important}.math.deriv.sec:not(.open)+.f-leg{display:none}.hero-curve{width:440px;right:64px;bottom:40px}@media (max-width:1439px){.hero-curve{width:360px;right:44px}}@media (max-width:1299px){.hero-curve{width:300px;right:36px}}.hc-box{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.8);stroke-width:1;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path 700ms cubic-bezier(.23,1,.32,1),opacity 200ms cubic-bezier(.23,1,.32,1),fill 200ms ease}.hc-box.on{opacity:1;clip-path:inset(0 0 0 0)}.hc-box.out{fill:rgba(255,255,255,.05);stroke-dasharray:3 3}.hc-ex{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform:scale(.9);transform-box:fill-box;transform-origin:center;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1)}.hc-ex.on{opacity:1;transform:none}#hcScene{transition:opacity 450ms cubic-bezier(.23,1,.32,1)}#hcScene.fade{opacity:0}#hcScene.reset *{transition:none!important}.hc-dot{transition:none}
 .lab aside.panel.lab-scroll::-webkit-scrollbar{width:6px}.lab aside.panel.lab-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}}
 .side-ind::after{display:none!important}
 button.lex-back.lex-back,button.lex-back.lex-back:hover{--lg-top:rgba(255,255,255,.10);--lg-bot:rgba(255,255,255,.04);--lg-hi:rgba(255,255,255,.85);--lg-rim:rgba(255,255,255,.95);--lg-edge:rgba(245,15,180,.20);--lg-glow:rgba(245,15,180,.08);--lg-shadow:rgba(140,20,105,.22);
@@ -1210,16 +1210,12 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     <nav class="toc" aria-label="Sommaire">
       <a href="#c1"><b>1</b>Mesurer une variation</a><a href="#c2"><b>2</b>La volatilité</a><a href="#c3"><b>3</b>Les estimateurs</a><a href="#c4"><b>4</b>Une paire sans dollar</a><a href="#c5"><b>5</b>De la volatilité à la plage</a><a href="#c6"><b>6</b>Le score d'efficacité</a><a href="#pools"><b>7</b>Les six pools</a><a href="#vlab"><b>8</b>Laboratoire : la volatilité</a><a href="#c9"><b>9</b>Les limites</a><a href="#lexique"><b>10</b>Lexique</a><a href="#sources"><b>11</b>Sources</a>
     </nav>
-    <svg class="hero-curve" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+    <svg class="hero-curve" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
       <defs><linearGradient id="hcFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient></defs>
-      <path class="hc-axis" d="M30 10 V190 H310"/>
-      <path class="hc-arrow" d="M26 16 L30 8 L34 16 M302 186 L310 190 L302 194"/>
-      <text class="hc-lab" x="2" y="16">prix</text><text class="hc-lab" x="276" y="212">temps</text>
-      <defs><clipPath id="hcClip"><rect x="31" y="0" width="281" height="186"/></clipPath><linearGradient id="hcEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="hcMask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect x="31" y="0" width="281" height="186" fill="url(#hcEdge)"/></mask></defs>
+      <defs><clipPath id="hcClip"><rect x="0" y="2" width="320" height="160"/></clipPath><linearGradient id="hcEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="hcMask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect x="0" y="2" width="320" height="160" fill="url(#hcEdge)"/></mask></defs>
       <g clip-path="url(#hcClip)" mask="url(#hcMask)"><g id="hcWorld"><g id="hcBoxes"></g><path class="hc-curve" id="hcPath" d=""/><g id="hcExits"></g></g></g>
-      <circle class="hc-dot" id="hcDot" r="6" cx="250" cy="84"/>
-      <text class="hc-p" x="40" y="184">plages prédites ± a</text>
-      <text class="hc-eq" x="150" y="168">a = σ√T · z</text>
+      <circle class="hc-dot" id="hcDot" r="6" cx="262" cy="72"/>
+      <text class="hc-eq" x="160" y="190" text-anchor="middle">a = σ√T · z</text>
     </svg>
   </header>
   <div class="layout">
@@ -2126,7 +2122,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     const NS='http://www.w3.org/2000/svg', world=document.getElementById('hcWorld'), path=document.getElementById('hcPath'),
       gB=document.getElementById('hcBoxes'), gE=document.getElementById('hcExits'), dot=document.getElementById('hcDot');
     if(!world||!path||!dot) return;
-    const XH=250, XL=31, STEP=4, W=64, V=30, MID=72, LO=34, HI=112, Z=1.45;
+    const XH=262, XL=0, STEP=4, W=64, V=30, MID=80, LO=42, HI=120, Z=1.45;
     let s=0, pts=[], y=MID, sig=6.5, boxes=[], lastBox=-1e9;
     const rnd=()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
     function step(x){
