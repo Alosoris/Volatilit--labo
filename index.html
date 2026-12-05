@@ -1212,7 +1212,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     </nav>
     <svg class="hero-curve" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
       <defs><linearGradient id="hcFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient></defs>
-      <defs><clipPath id="hcClip"><rect x="0" y="2" width="320" height="160"/></clipPath><linearGradient id="hcEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="hcMask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect x="0" y="2" width="320" height="160" fill="url(#hcEdge)"/></mask></defs>
+      <defs><clipPath id="hcClip"><rect x="0" y="2" width="320" height="164"/></clipPath><linearGradient id="hcEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="hcMask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200"><rect x="0" y="2" width="320" height="164" fill="url(#hcEdge)"/></mask></defs>
       <g clip-path="url(#hcClip)" mask="url(#hcMask)"><g id="hcWorld"><g id="hcBoxes"></g><path class="hc-curve" id="hcPath" d=""/><g id="hcExits"></g></g></g>
       <circle class="hc-dot" id="hcDot" r="6" cx="262" cy="72"/>
       <text class="hc-eq" x="160" y="190" text-anchor="middle">a = σ√T · z</text>
@@ -2123,7 +2123,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       gB=document.getElementById('hcBoxes'), gE=document.getElementById('hcExits'), dot=document.getElementById('hcDot');
     if(!world||!path||!dot) return;
     const XH=262, XL=0, STEP=4, W=64, V=30, MID=80, LO=42, HI=120, Z=1.38;
-    let s=0, cam=0, dtLast=1e6, pts=[], y=MID, sig=6.5, boxes=[], lastBox=-1e9;
+    let s=0, cam=12, dtLast=1e6, pts=[], y=MID, sig=6.5, boxes=[], lastBox=-1e9;
     const rnd=()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
     function step(x){
       if(Math.random()<.04) sig=[4.5,6.5,8.5][Math.floor(Math.random()*3)];        // la volatilité change de régime
@@ -2159,7 +2159,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       path.setAttribute('d',d);
       // la tête du prix : interpolation entre les deux derniers pas pour un défilement continu
       // caméra verticale : on recentre doucement la partie visible de la courbe au milieu de la bannière
-      let m=0,n=0; for(const p of pts){ if(p[0]>=x0&&p[0]<=head){ m+=p[1]; n++; } } const tgt=MID-(n?m/n:MID);
+      let m=0,n=0; for(const p of pts){ if(p[0]>=x0&&p[0]<=head){ m+=p[1]; n++; } } const tgt=MID+12-(n?m/n:MID);
       cam+= (tgt-cam)*(1-Math.exp(-dtLast/700));
       world.setAttribute('transform','translate('+(-s).toFixed(2)+' '+cam.toFixed(2)+')');
       dot.setAttribute('cy',(hy+cam).toFixed(1));
