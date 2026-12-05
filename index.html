@@ -1157,7 +1157,7 @@ nav.side .side-title{color:var(--accent)!important;font-family:"Inter Tight","In
 .v-switch input:focus-visible+.v-sw{outline:2px solid var(--accent);outline-offset:2px}
 .bt-tab.bt-5 .bt-r{grid-template-columns:minmax(110px,1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1fr)}
 .bt-v.bt-best{color:var(--accent)}
-.gsl-fill{background:var(--accent)!important}.math.deriv.sec:not(.open)+.f-leg{display:none}
+.gsl-fill{background:var(--accent)!important}.math.deriv.sec:not(.open)+.f-leg{display:none}.hc-box{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.8);stroke-width:1;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path 700ms cubic-bezier(.23,1,.32,1),opacity 200ms cubic-bezier(.23,1,.32,1),fill 200ms ease}.hc-box.on{opacity:1;clip-path:inset(0 0 0 0)}.hc-box.out{fill:rgba(255,255,255,.05);stroke-dasharray:3 3}.hc-ex{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform:scale(.9);transform-box:fill-box;transform-origin:center;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1)}.hc-ex.on{opacity:1;transform:none}#hcScene{transition:opacity 450ms cubic-bezier(.23,1,.32,1)}#hcScene.fade{opacity:0}#hcScene.reset *{transition:none!important}.hc-dot{transition:none}
 .lab aside.panel.lab-scroll::-webkit-scrollbar{width:6px}.lab aside.panel.lab-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}}
 .side-ind::after{display:none!important}
 button.lex-back.lex-back,button.lex-back.lex-back:hover{--lg-top:rgba(255,255,255,.10);--lg-bot:rgba(255,255,255,.04);--lg-hi:rgba(255,255,255,.85);--lg-rim:rgba(255,255,255,.95);--lg-edge:rgba(245,15,180,.20);--lg-glow:rgba(245,15,180,.08);--lg-shadow:rgba(140,20,105,.22);
@@ -1215,12 +1215,11 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       <path class="hc-axis" d="M30 10 V190 H310"/>
       <path class="hc-arrow" d="M26 16 L30 8 L34 16 M302 186 L310 190 L302 194"/>
       <text class="hc-lab" x="2" y="16">prix</text><text class="hc-lab" x="276" y="212">temps</text>
-      <rect class="hc-rect" x="30" y="72" width="280" height="56"/>
-      <path class="hc-curve" style="opacity:.3" d="M30 100 L44 86 L52 94 L64 82 L90 108 L98 100 L116 118 L146 88 L156 98 L168 86 L198 116 L208 106 L214 112 L240 86 L250 96 L266 80 L288 102 L310 80"/>
-      <path class="hc-curve" id="hcPath" d="M30 100 L44 86 L52 94 L64 82 L90 108 L98 100 L116 118 L146 88 L156 98 L168 86 L198 116 L208 106 L214 112 L240 86 L250 96 L266 80 L288 102 L310 80"/>
-      <circle class="hc-dot" id="hcDot" r="6" cx="310" cy="98.2"/>
-      <text class="hc-p" x="246" y="66">plage ± a</text>
-      <text class="hc-eq" x="150" y="170">a = σ√T · z</text>
+      <g id="hcScene"><rect class="hc-box" data-x="30.0" x="30.0" y="71.5" width="56.0" height="25.1" rx="2"/><rect class="hc-box" data-x="86.0" x="86.0" y="61.9" width="56.0" height="25.1" rx="2"/><rect class="hc-box" data-x="142.0" x="142.0" y="56.1" width="56.0" height="43.7" rx="2"/><rect class="hc-box" data-x="198.0" x="198.0" y="71.6" width="56.0" height="43.7" rx="2"/><rect class="hc-box" data-x="254.0" x="254.0" y="89.3" width="56.0" height="37.7" rx="2"/>
+      <path class="hc-curve" id="hcPath" d="M30 84 C31.6 83.5 34.8 82 38 81.6 C41.2 81.2 42.8 81.4 46 81.9 C49.2 82.4 50.8 84.1 54 84.1 C57.2 84.1 58.8 82.7 62 82.1 C65.2 81.4 66.8 82 70 80.7 C73.2 79.5 74.8 77 78 75.8 C81.2 74.5 82.8 74.3 86 74.5 C89.2 74.7 90.8 77.4 94 76.8 C97.2 76.1 98.8 74.2 102 71.2 C105.2 68.2 106.8 62.5 110 61.8 C113.2 61.2 114.8 66.3 118 68 C121.2 69.7 122.8 70.2 126 70.3 C129.2 70.5 130.8 67.2 134 68.8 C137.2 70.3 138.8 76 142 78 C145.2 80 146.8 78.8 150 78.6 C153.2 78.4 154.8 74.6 158 77 C161.2 79.4 162.8 86.5 166 90.6 C169.2 94.7 170.8 95.5 174 97.4 C177.2 99.3 178.8 101.8 182 100.1 C185.2 98.3 186.8 89.8 190 88.5 C193.2 87.2 194.8 93.7 198 93.4 C201.2 93.1 202.8 86.8 206 87 C209.2 87.2 210.8 90.7 214 94.4 C217.2 98.1 218.8 104.6 222 105.5 C225.2 106.3 226.8 99.8 230 98.6 C233.2 97.5 234.8 98.3 238 99.7 C241.2 101.1 242.8 104 246 105.7 C249.2 107.4 250.8 108.2 254 108.2 C257.2 108.2 258.8 106.1 262 105.8 C265.2 105.4 266.8 107.8 270 106.4 C273.2 105 274.8 101 278 98.9 C281.2 96.8 282.8 97 286 96 C289.2 94.9 290.8 93.3 294 93.5 C297.2 93.7 298.8 96.4 302 96.9 C305.2 97.4 308.4 96.3 310 96.1"/>
+      <circle class="hc-ex" data-x="110" data-b="1" cx="110" cy="61.8" r="4.5"/><circle class="hc-ex" data-x="182" data-b="2" cx="182" cy="100.1" r="4.5"/><circle class="hc-dot" id="hcDot" r="6" cx="30" cy="84"/>
+      <text class="hc-p" x="32.0" y="111.6">plage ± a</text></g>
+      <text class="hc-eq" x="150" y="168">a = σ√T · z</text>
     </svg>
   </header>
   <div class="layout">
@@ -1803,7 +1802,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
         <span class="ft-h">Le projet</span>
         <a href="https://tm-hub-phi.vercel.app/">← Tous les outils du TM</a>
         <a href="https://github.com/Alosoris/Volatilit--labo" target="_blank" rel="noopener">Code source sur GitHub ↗</a>
-        <span>Dernière mise à jour : 3 décembre 2026</span>
+        <span>Dernière mise à jour : 5 décembre 2026</span>
       </div>
       <div class="ft-col">
         <span class="ft-h">Réalisation</span>
@@ -2121,15 +2120,27 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       if(inView) seen=true; else if(seen){ back.classList.add('out'); seen=false; setTimeout(()=>{ if(back.classList.contains('out')){ back.hidden=true; back.classList.remove('out'); } },260); } };
     addEventListener('scroll',check,{passive:true});
   })();
-  // en-tête : le point fait des allers-retours sur la courbe du prix, dans sa plage (comme l'hyperbole de la présentation CLMM)
+  // en-tête : le prix avance, chaque plage prédite se projette devant lui ; une sortie de plage est marquée d'un cercle
   (function(){
-    const path=document.getElementById('hcPath'), dot=document.getElementById('hcDot'); if(!path||!dot) return;
-    const L=path.getTotalLength();
+    const path=document.getElementById('hcPath'), dot=document.getElementById('hcDot'), scene=document.getElementById('hcScene'); if(!path||!dot||!scene) return;
+    const L=path.getTotalLength(), boxes=[...scene.querySelectorAll('.hc-box')], exs=[...scene.querySelectorAll('.hc-ex')];
     const place=u=>{ const pt=path.getPointAtLength(u*L); dot.setAttribute('cx',pt.x.toFixed(1)); dot.setAttribute('cy',pt.y.toFixed(1));
-      path.style.strokeDasharray=L; path.style.strokeDashoffset=L*(1-u); };
+      path.style.strokeDasharray=L; path.style.strokeDashoffset=L*(1-u);
+      boxes.forEach(r=>r.classList.toggle('on',pt.x>=+r.dataset.x-0.5));
+      exs.forEach(c=>{ const o=pt.x>=+c.dataset.x; c.classList.toggle('on',o); boxes[+c.dataset.b].classList.toggle('out',o); }); };
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){ place(1); return; }
-    let vis=true; new IntersectionObserver(es=>{ vis=es[0].isIntersecting; }).observe(path.closest('header')||path);
-    function frame(t){ if(vis) place(0.5-0.5*Math.cos(t/2600)); requestAnimationFrame(frame); }
+    const RIDE=8000, HOLD=1800, FADE=450; let vis=true, t0=null, faded=false;
+    new IntersectionObserver(es=>{ vis=es[0].isIntersecting; }).observe(path.closest('header')||path);
+    function frame(t){
+      if(!vis){ t0=null; requestAnimationFrame(frame); return; }
+      if(t0===null) t0=t-(faded?0:0);
+      const k=t-t0;
+      if(k<RIDE){ if(faded){ scene.classList.remove('fade'); faded=false; } place(k/RIDE); }
+      else if(k<RIDE+HOLD){ place(1); }
+      else if(k<RIDE+HOLD+FADE){ if(!faded){ scene.classList.add('fade'); faded=true; } }
+      else { scene.classList.add('reset'); place(0); scene.getBoundingClientRect(); scene.classList.remove('reset'); t0=t; }
+      requestAnimationFrame(frame);
+    }
     requestAnimationFrame(frame);
   })();
 })();
