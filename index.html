@@ -2123,7 +2123,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       gB=document.getElementById('hcBoxes'), gE=document.getElementById('hcExits'), dot=document.getElementById('hcDot');
     if(!world||!path||!dot) return;
     const XH=262, XL=0, STEP=4, W=64, V=30, MID=80, LO=42, HI=120, Z=1.38;
-    let s=0, pts=[], y=MID, sig=6.5, boxes=[], lastBox=-1e9;
+    let s=0, cam=0, dtLast=1e6, pts=[], y=MID, sig=6.5, boxes=[], lastBox=-1e9;
     const rnd=()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
     function step(x){
       if(Math.random()<.04) sig=[4.5,6.5,8.5][Math.floor(Math.random()*3)];        // la volatilité change de régime
@@ -2158,8 +2158,11 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
         d+=' C'+(p1[0]+(p2[0]-p0[0])*T).toFixed(1)+' '+(p1[1]+(p2[1]-p0[1])*T).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])*T).toFixed(1)+' '+(p2[1]-(p3[1]-p1[1])*T).toFixed(1)+' '+(+p2[0].toFixed(2))+' '+p2[1].toFixed(1); }
       path.setAttribute('d',d);
       // la tête du prix : interpolation entre les deux derniers pas pour un défilement continu
-      world.setAttribute('transform','translate('+(-s).toFixed(2)+' 0)');
-      dot.setAttribute('cy',hy.toFixed(1));
+      // caméra verticale : on recentre doucement la partie visible de la courbe au milieu de la bannière
+      let m=0,n=0; for(const p of pts){ if(p[0]>=x0&&p[0]<=head){ m+=p[1]; n++; } } const tgt=MID-(n?m/n:MID);
+      cam+= (tgt-cam)*(1-Math.exp(-dtLast/700));
+      world.setAttribute('transform','translate('+(-s).toFixed(2)+' '+cam.toFixed(2)+')');
+      dot.setAttribute('cy',(hy+cam).toFixed(1));
     }
     let ready=false;
     for(let x=-16;x<=XH+STEP;x+=STEP) step(x);          // historique initial : le graphique est plein dès le chargement
@@ -2169,7 +2172,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let vis=true, prev=null;
     new IntersectionObserver(es=>{ vis=es[0].isIntersecting; }).observe(path.closest('header')||path);
-    function frame(t){ if(vis){ const dt=prev==null?16:Math.min(50,t-prev); advance(dt); draw(); } prev=vis?t:null; requestAnimationFrame(frame); }
+    function frame(t){ if(vis){ const dt=prev==null?16:Math.min(50,t-prev); dtLast=dt; advance(dt); draw(); } prev=vis?t:null; requestAnimationFrame(frame); }
     requestAnimationFrame(frame);
   })();
 })();
