@@ -1629,11 +1629,11 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
         <div class="section-label">Calcul de la volatilité</div>
         <div class="ctl">
           <span class="hint">Fenêtre : nombre de dernières bougies utilisées par close-to-close, Parkinson et Garman-Klass.</span>
-          <div class="ctl-head"><label for="vWinR">Nombre de bougies</label><b class="v-num" id="vWinN"></b></div>
+          <div class="ctl-head"><label for="vWinN">Nombre de bougies<span id="vWinU"></span></label><input id="vWinN" type="number" min="7" max="365" step="1" aria-label="Nombre de bougies de la fenêtre"></div>
           <input id="vWinR" type="range" min="7" max="365" step="1" value="90" aria-label="Nombre de bougies de la fenêtre">
         </div>
         <div class="ctl">
-          <div class="ctl-head"><label for="vLam">EWMA : λ</label><b class="v-num" id="vLamN"></b></div>
+          <div class="ctl-head"><label for="vLamN">EWMA : λ</label><input id="vLamN" type="number" min="0.8" max="0.99" step="0.01" aria-label="Paramètre lambda de l'EWMA"></div>
           <input id="vLam" type="range" min="0.80" max="0.99" step="0.01" value="0.94" aria-label="Paramètre lambda de l'EWMA">
           <span class="hint" id="vLamH"></span>
         </div>
@@ -1646,11 +1646,11 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
           </div>
         </div>
         <div class="ctl">
-          <div class="ctl-head"><label for="vHzR">Horizon de réajustement T</label><b class="v-num" id="vHzN"></b></div>
+          <div class="ctl-head"><label for="vHzN">Horizon T (jours)</label><input id="vHzN" type="number" min="1" max="90" step="1" aria-label="Horizon de réajustement en jours"></div>
           <input id="vHzR" type="range" min="1" max="90" step="1" value="7" aria-label="Horizon de réajustement en jours">
         </div>
         <div class="ctl">
-          <div class="ctl-head"><label for="vP">Risque de sortie accepté p</label><b class="v-num" id="vPN"></b></div>
+          <div class="ctl-head"><label for="vPN">Risque de sortie p (%)</label><input id="vPN" type="number" min="1" max="60" step="1" aria-label="Risque de sortie accepté en pour cent"></div>
           <input id="vP" type="range" min="1" max="60" step="1" value="20" aria-label="Risque de sortie accepté">
           <span class="hint">Probabilité que le prix touche une borne avant le réajustement.</span>
         </div>
@@ -2556,8 +2556,9 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     $('vsRd').textContent='−'+f((1-1/R.k)*100,1)+' % / +'+f((R.k-1)*100,1)+' %';
     $('vsT').textContent='≈ '+f(R.a/LN_TICK,0); $('vsTd').textContent='a = '+f(R.a,4);
     $('vsE').textContent='× '+f(1/(1-1/Math.sqrt(R.k)),1);
-    $('vLamN').textContent=f(S.lam,2); $('vLamH').textContent='Poids d\'un jour divisé par deux après ≈ '+f(Math.log(.5)/Math.log(S.lam),1)+' jours (3.4).';
-    $('vPN').textContent=pc(S.p,0);
+    setNum('vLamN',S.lam.toFixed(2)); $('vLamH').textContent='Poids d\'un jour divisé par deux après ≈ '+f(Math.log(.5)/Math.log(S.lam),1)+' jours (3.4).';
+    setNum('vPN',Math.round(S.p*100));
+    { const l=$('vLam'), p=$('vP'); if(+l.value!==S.lam) l.value=String(S.lam); if(+p.value!==Math.round(S.p*100)) p.value=String(Math.round(S.p*100)); if(window.paintSliders) window.paintSliders(); }
     // backtest
     const bt=M.bt, hTxt=bt.h+(bt.h>1?' bougies':' bougie');
     const unit=bt.h>1?' bougies':' bougie';
@@ -2605,6 +2606,8 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   }
   const hzName = d => d===1?'1 jour':d===7?'1 semaine':d===30?'1 mois':d+' jours';
   // message quand la fenêtre (ou l'horizon) dépasse l'historique disponible
+  // n'écrase pas une case pendant que le lecteur la modifie
+  const setNum=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=String(v); };
   function emptyMsg(k){
     const n=M.s.n, h=hzSteps(), need=(k==='ew'?30:M.w)+h+1, pl=D[S.pool];
     if(k==='dv') return 'Pas assez de valeurs du DVOL sur cette période.';
@@ -2617,10 +2620,10 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     const n=series(S.pool,S.src).n;
     $('vPool').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===S.pool));
     $('vSrc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.src));
-    { const r=$('vWinR'), mx=Math.min(n-1,730); r.max=String(mx); if(+r.value!==S.win) r.value=String(S.win); $('vWinN').textContent=S.win+' bougies'+(D[S.pool]&&S.src==='lg'&&D[S.pool].lgN===252?' (jours de bourse)':''); if(window.paintSliders) window.paintSliders(); }
+    { const r=$('vWinR'), mx=Math.min(n-1,730); r.max=String(mx); if(+r.value!==S.win) r.value=String(S.win); r.max=String(mx); $('vWinN').max=String(mx); setNum('vWinN',S.win); $('vWinU').textContent=(D[S.pool]&&S.src==='lg'&&D[S.pool].lgN===252?' (jours de bourse)':''); if(window.paintSliders) window.paintSliders(); }
     $('vEst').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.e===S.est); if(b.dataset.e==='dv'){ b.disabled=!D[S.pool].dvol; b.title=b.disabled?'Le DVOL n\'existe que pour le bitcoin et l\'ether (pools ETH / USDC, WBTC / USDC et WBTC / ETH).':''; } });
     document.querySelectorAll('.v-dvleg').forEach(x=>x.hidden=!D[S.pool].dvol);
-    { const r=$('vHzR'); if(+r.value!==S.hz) r.value=String(S.hz); $('vHzN').textContent=hzName(S.hz); }
+    { const r=$('vHzR'); if(+r.value!==S.hz) r.value=String(S.hz); setNum('vHzN',S.hz); }
       }
   function fixWin(){ const n=series(S.pool,S.src).n, mx=Math.min(n-1,730); if(S.win>mx) S.win=mx; }
   function update(){
@@ -2638,6 +2641,12 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   $('vSrc').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.src=b.dataset.s; hovI=null; update(); });
   $('vEst').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; S.est=b.dataset.e; update(); });
   $('vHzR').addEventListener('input',e=>{ S.hz=Math.max(1,+e.target.value); update(); });
+  // cases numériques à côté des curseurs (comme dans le labo de la présentation CLMM)
+  const numIn=(id,fn,min,max)=>$(id).addEventListener('change',e=>{ let v=parseFloat(String(e.target.value).replace(',','.')); if(!isFinite(v)){ update(); return; } fn(Math.min(max(),Math.max(min,v))); update(); });
+  numIn('vWinN',v=>S.win=Math.round(v),7,()=>Math.min(series(S.pool,S.src).n-1,730));
+  numIn('vLamN',v=>S.lam=Math.round(v*100)/100,0.8,()=>0.99);
+  numIn('vHzN',v=>S.hz=Math.round(v),1,()=>90);
+  numIn('vPN',v=>S.p=Math.round(v)/100,1,()=>60);
   $('vLam').addEventListener('input',e=>{ S.lam=+e.target.value; update(); });
   $('vWinR').addEventListener('input',e=>{ S.win=Math.max(7,+e.target.value); update(); });
   $('vReb').addEventListener('change',e=>{ S.reb=e.target.checked; update(); });
