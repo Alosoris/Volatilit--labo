@@ -71,3 +71,7 @@ horodatage_utc,reseau,prix_gas,unite,jeton,prix_jeton_usd,unites_estimees,cout_r
 2026-12-12T01:24:07Z,hyperevm,0.109448,gwei,HYPE,59.8055,700000,0.0046
 2026-12-12T01:24:07Z,robinhood,0.020046,gwei,ETH,1457.59,700000,0.0205
 2026-12-12T01:24:07Z,solana,0,"micro-lamports/CU (priorité, médiane)",SOL,57.5698,3 transactions,0.0009
+2026-12-13T01:24:03Z,ethereum,0.0709737,gwei,ETH,1464.16,700000,0.0727
+2026-12-13T01:24:03Z,hyperevm,0.1,gwei,HYPE,59.4002,700000,0.0042
+2026-12-13T01:24:03Z,robinhood,0.020036,gwei,ETH,1464.16,700000,0.0205
+2026-12-13T01:24:03Z,solana,0,"micro-lamports/CU (priorité, médiane)",SOL,57.3171,3 transactions,0.0009
