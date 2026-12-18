@@ -2678,3 +2678,20 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   if(window.paintSliders) window.paintSliders();
 })();
 </script>
+
+<script>
+/* lien direct vers un chapitre (…#c3) : on réaligne la page une fois les formules et les polices en place,
+   car MathJax change la hauteur des chapitres après le premier saut du navigateur */
+(function(){
+  let user=false; ['wheel','touchstart','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{user=true;},{passive:true,once:true}));
+  function go(){ if(user) return; const h=decodeURIComponent(location.hash||''); if(h.length<2) return;
+    let t=null; try{ t=document.getElementById(h.slice(1)); }catch(_){}
+    if(!t) return; t.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
+    t.scrollIntoView({block:'start',behavior:'auto'}); }
+  function settle(){ go(); requestAnimationFrame(go); setTimeout(go,300); setTimeout(go,1200); }
+  const fonts=document.fonts?document.fonts.ready:Promise.resolve();
+  const mj=new Promise(r=>{ if(window.__mjReady) r(); else{ addEventListener('mathjax-ready',r,{once:true}); setTimeout(r,6000); } });
+  Promise.all([fonts,mj]).then(settle);
+  addEventListener('hashchange',()=>{ user=false; setTimeout(go,0); });
+})();
+</script>
