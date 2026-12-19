@@ -1362,27 +1362,31 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       <p>Sur un horizon de \(T\) jours, les variances s'additionnent (<a class="chref" href="#sec-2-2">2.2</a>). On additionne donc les prévisions des jours \(t+1\) à \(t+T\), qui utilisent \(\sigma_t^2\) jusqu'à \(\sigma_{t+T-1}^2\) :</p>
       <div class="math deriv">\[ \begin{aligned} \sigma_{(T)}^2 &= \sum_{k=0}^{T-1}\left[\sigma_L^2 + (\alpha + \beta)^k\left(\sigma_t^2 - \sigma_L^2\right)\right] \\[3pt] &= T\,\sigma_L^2 + \left(\sigma_t^2 - \sigma_L^2\right)\frac{1 - (\alpha + \beta)^T}{1 - (\alpha + \beta)} && \small\text{somme d'une suite géométrique} \\[3pt] \sigma_{\text{GARCH}} &= \sqrt{\sigma_{(T)}^2 / T} && \small\text{volatilité journalière moyenne sur l'horizon} \end{aligned} \]</div><p class="f-leg">\(T\) : horizon en jours · \(\sigma_{(T)}^2\) : variance totale prévue sur l'horizon · \(\sigma_{\text{GARCH}}\) : volatilité journalière moyenne sur l'horizon</p>
       <p>C'est cette volatilité moyenne qui remplace \(\sigma_{\text{jour}}\) dans la plage \(a = z\cdot\sigma\sqrt{T}\) du <a class="chref" href="#c5">chapitre 5</a> : la plage d'un mois tient compte du retour à la moyenne, alors que celle d'un jour dépend surtout de la volatilité actuelle. Un écart au niveau de long terme est divisé par deux au bout de \(\ln 0{,}5 / \ln(\alpha + \beta)\) jours.</p>
-      <p>Les paramètres ne sont pas choisis à la main : ils sont estimés sur les données. On fixe \(\omega = \bar\sigma^2\,(1 - \alpha - \beta)\), où \(\bar\sigma^2\) est la moyenne des \(r_t^2\), pour que le niveau de long terme soit la variance observée (<i>ciblage de variance</i>). Puis on cherche \(\alpha\) et \(\beta\) qui rendent les rendements observés les plus probables si chaque \(r_{t}\) suit une loi normale de variance \(\sigma_{t-1}^2\) (<i>maximum de vraisemblance</i>), ce qui revient à rendre le plus petit possible :</p>
-      <div class="math">\[ \sum_{t}\left(\ln\sigma_{t-1}^2 + \frac{r_t^2}{\sigma_{t-1}^2}\right) \]</div><p class="f-leg">\(\sigma_{t-1}^2\) : variance prévue pour le jour \(t\) · \(r_t\) : rendement observé ce jour-là</p>
-      <p>Le premier terme pénalise une variance trop grande, le second une variance trop petite par rapport aux rendements observés. Dans le laboratoire, \(\alpha\) et \(\beta\) sont réestimés tous les 30 jours avec les seules données passées, à partir de 120 bougies : le backtest n'utilise jamais l'avenir.</p>
-      <div class="box ex"><span class="lbl">Exemple chiffré</span>Sur trois ans de données Binance, l'ETH donne environ \(\alpha = 0{,}10\) et \(\beta = 0{,}56\), avec une volatilité moyenne de \(3{,}48\,\%\) par jour (\(\sigma_L^2 = 0{,}0012096\)). Supposons qu'après une semaine agitée, la variance prévue soit de \((5\,\%)^2 = 0{,}0025\). Sur un mois (\(T = 30\)) :
-        <div class="math deriv">\[ \begin{aligned} \alpha + \beta &= 0{,}66, \qquad 0{,}66^{30} \approx 0{,}000004 \\[3pt] \frac{1 - 0{,}66^{30}}{1 - 0{,}66} &\approx \frac{1}{0{,}34} \approx 2{,}941 && \small\text{facteur de la suite géométrique} \\[3pt] \sigma_{(30)}^2 &= 30 \cdot 0{,}0012096 + (0{,}0025 - 0{,}0012096) \cdot 2{,}941 \\[3pt] &= 0{,}036288 + 0{,}003795 = 0{,}040083 && \small\text{on multiplie puis on additionne} \\[3pt] \sigma_{\text{GARCH}} &= \sqrt{0{,}040083 / 30} = \sqrt{0{,}0013361} \approx 3{,}66\,\% \text{ par jour} \end{aligned} \]</div><p class="f-leg">\(\sigma_L^2 = 0{,}0012096\) : variance moyenne de l'ETH · \(0{,}0025\) : variance prévue après la semaine agitée · \(T = 30\) jours</p>
-        L'EWMA garderait 5 % par jour pour tout le mois ; GARCH prévoit que l'agitation va retomber vers 3,48 % et donne une plage environ 27 % plus étroite. Avec \(\alpha + \beta = 0{,}66\), un écart est divisé par deux en \(\ln 0{,}5 / \ln 0{,}66 \approx 1{,}7\) jour : sur l'ETH, la volatilité revient vite à la normale.</div>
+      <p>Les paramètres ne sont pas choisis à la main : ils sont estimés sur les données. On fixe \(\omega = \bar\sigma^2\,(1 - \alpha - \beta)\), où \(\bar\sigma^2\) est la moyenne des \(r_t^2\), pour que le niveau de long terme soit la variance observée (<i>ciblage de variance</i>). Puis on cherche les paramètres qui rendent les rendements observés les plus probables (<i>maximum de vraisemblance</i>). Pour cela, il faut choisir la loi des rendements. Les cryptos ont des <a class="lexref" href="#lex-queues" title="Des très grands mouvements beaucoup plus fréquents que ne le prévoit la loi normale.">queues épaisses</a> : les très grands mouvements y sont bien plus fréquents que ne le prévoit la loi normale. On suppose donc que chaque \(r_t\) suit une <a class="lexref" href="#lex-student" title="Loi en cloche aux queues plus épaisses que la loi normale ; son paramètre ν (degrés de liberté) règle l'épaisseur des queues.">loi de Student</a> de variance \(\sigma_{t-1}^2\), dont le paramètre \(\nu\) (les <i>degrés de liberté</i>) règle l'épaisseur des queues : plus \(\nu\) est petit, plus les queues sont épaisses. \(\nu\) est estimé en même temps que \(\alpha\) et \(\beta\), en rendant le plus petit possible :</p>
+      <div class="math">\[ \begin{gathered} \sum_{t}\left[\frac{1}{2}\ln\sigma_{t-1}^2 + \frac{\nu+1}{2}\,\ln\!\left(1 + \frac{r_t^2}{(\nu-2)\,\sigma_{t-1}^2}\right)\right] - n\,c(\nu) \\[6pt] c(\nu) = \ln\Gamma\!\left(\tfrac{\nu+1}{2}\right) - \ln\Gamma\!\left(\tfrac{\nu}{2}\right) - \tfrac{1}{2}\ln\big(\pi(\nu-2)\big) \end{gathered} \]</div><p class="f-leg">\(\sigma_{t-1}^2\) : variance prévue pour le jour \(t\) · \(r_t\) : rendement observé ce jour-là · \(\nu\) : degrés de liberté de la loi de Student · \(n\) : nombre de jours · \(\Gamma\) : fonction Gamma (prolonge la factorielle : \(\Gamma(m) = (m-1)!\))</p>
+      <p>Le premier terme pénalise une variance trop grande, le second une variance trop petite par rapport aux rendements observés ; \(c(\nu)\) ne dépend que de \(\nu\) et vient de la formule de la densité de Student. Avec la loi normale, on aurait minimisé \(\sum_t \big(\ln\sigma_{t-1}^2 + r_t^2/\sigma_{t-1}^2\big)\) : on retrouve ce critère quand \(\nu\) devient très grand.</p>
+      <div class="math deriv">\[ \begin{aligned} \frac{\nu+1}{2}\,\ln\!\left(1 + \frac{r_t^2}{(\nu-2)\,\sigma_{t-1}^2}\right) &\approx \frac{\nu+1}{2}\cdot\frac{r_t^2}{(\nu-2)\,\sigma_{t-1}^2} && \small\ln(1+u) \approx u \text{ quand } u \text{ est petit} \\[3pt] &\longrightarrow \frac{1}{2}\cdot\frac{r_t^2}{\sigma_{t-1}^2} && \small\frac{\nu+1}{\nu-2} \to 1 \text{ quand } \nu \to \infty \\[3pt] \frac{1}{2}\ln\sigma_{t-1}^2 + \frac{1}{2}\cdot\frac{r_t^2}{\sigma_{t-1}^2} &= \frac{1}{2}\left(\ln\sigma_{t-1}^2 + \frac{r_t^2}{\sigma_{t-1}^2}\right) && \small\text{le critère de la loi normale, à un facteur } \tfrac12 \text{ près} \end{aligned} \]</div><p class="f-leg">\(u = r_t^2 / \big((\nu-2)\,\sigma_{t-1}^2\big)\) : rendement au carré rapporté à la variance prévue</p>
+      <p>La différence est importante quand \(\nu\) est petit : un rendement énorme ne pèse plus que par un logarithme, qui grandit lentement, au lieu de \(r_t^2/\sigma_{t-1}^2\). Un seul krach ne suffit donc plus à tirer \(\alpha\) vers le haut. Dans le laboratoire, \(\alpha\), \(\beta\) et \(\nu\) sont réestimés tous les 30 jours avec les seules données passées, à partir de 120 bougies : le backtest n'utilise jamais l'avenir. La loi de Student ne sert qu'à estimer les paramètres : la plage du <a class="chref" href="#c5">chapitre 5</a> reste calculée avec la loi normale (9.1).</p>
+      <div class="box ex"><span class="lbl">Exemple chiffré</span>Sur trois ans de données Binance, l'ETH donne environ \(\alpha = 0{,}127\), \(\beta = 0{,}600\) et \(\nu = 3{,}7\) (des queues très épaisses), avec une volatilité moyenne de \(3{,}48\,\%\) par jour (\(\sigma_L^2 = 0{,}0012096\)). Supposons qu'après une semaine agitée, la variance prévue soit de \((5\,\%)^2 = 0{,}0025\). Sur un mois (\(T = 30\)) :
+        <div class="math deriv">\[ \begin{aligned} \alpha + \beta &= 0{,}727, \qquad 0{,}727^{30} \approx 0{,}00007 \\[3pt] \frac{1 - 0{,}727^{30}}{1 - 0{,}727} &\approx \frac{1}{0{,}273} \approx 3{,}663 && \small\text{facteur de la suite géométrique} \\[3pt] \sigma_{(30)}^2 &= 30 \cdot 0{,}0012096 + (0{,}0025 - 0{,}0012096) \cdot 3{,}663 \\[3pt] &= 0{,}036288 + 0{,}004726 = 0{,}041014 && \small\text{on multiplie puis on additionne} \\[3pt] \sigma_{\text{GARCH}} &= \sqrt{0{,}041014 / 30} = \sqrt{0{,}0013671} \approx 3{,}70\,\% \text{ par jour} \end{aligned} \]</div><p class="f-leg">\(\sigma_L^2 = 0{,}0012096\) : variance moyenne de l'ETH · \(0{,}0025\) : variance prévue après la semaine agitée · \(T = 30\) jours · \(\alpha + \beta = 0{,}127 + 0{,}600\)</p>
+        L'EWMA garderait 5 % par jour pour tout le mois ; GARCH prévoit que l'agitation va retomber vers 3,48 % et donne une plage environ 26 % plus étroite. Avec \(\alpha + \beta = 0{,}727\), un écart est divisé par deux en \(\ln 0{,}5 / \ln 0{,}727 \approx 2{,}2\) jours : sur l'ETH, la volatilité revient vite à la normale.</div>
       <h3 id="sec-3-6">3.6 HAR : trois horizons de mémoire</h3>
       <p class="fam-line">HAR appartient lui aussi à la famille des <strong>modèles de prévision</strong>.</p>
       <p>Dans l'EWMA comme dans GARCH, l'effet d'un jour agité s'efface toujours au même rythme : il est multiplié par \(\lambda\) (ou par \(\alpha + \beta\)) chaque jour. Or, sur les marchés réels, la volatilité est plus « collante » : une période agitée pèse encore sur la volatilité plusieurs semaines plus tard. Le modèle <a class="lexref" href="#lex-har" title="Modèle de Corsi (2009) : la variance des prochains jours est une combinaison de la variance du dernier jour, de la dernière semaine et du dernier mois, avec des poids estimés sur l'historique.">HAR</a> (<i>Heterogeneous AutoRegressive</i>), proposé par Fulvio Corsi en 2009, part d'une idée simple : le marché réunit des acteurs qui regardent des horizons différents. Les plus actifs réagissent à la volatilité d'hier, d'autres à celle de la semaine, les investisseurs de long terme à celle du mois. HAR combine donc trois moyennes, chacune avec son propre poids.</p>
       <p><strong>La matière première : la variance réalisée.</strong> HAR prévoit la variance à partir de variances déjà mesurées. La meilleure mesure de la variance d'un jour est la <a class="lexref" href="#lex-rv" title="Somme des carrés des rendements intra-journaliers (ici toutes les 5 minutes) : mesure directe de la variance d'un jour.">variance réalisée</a> : on découpe la journée en 288 tranches de 5 minutes et on additionne les carrés de leurs rendements. C'est le même argument que l'annualisation du <a class="chref" href="#sec-2-2">2.2</a>, appliqué à l'intérieur d'une journée :</p>
       <div class="math deriv">\[ \begin{aligned} r_t &= \sum_{i=1}^{288} r_{t,i} && \small\text{le rendement du jour est la somme de ses 288 rendements de 5 minutes} \\[3pt] \operatorname{Var}(r_t) &= \sum_{i=1}^{288} \operatorname{Var}(r_{t,i}) && \small\text{rendements indépendants : les termes croisés s'annulent (2.2)} \\[3pt] RV_t &= \sum_{i=1}^{288} r_{t,i}^2 && \small\text{on remplace chaque variance par le carré observé} \end{aligned} \]</div><p class="f-leg">\(r_t\) : rendement du jour \(t\) · \(r_{t,i}\) : rendement de la \(i\)-ième tranche de 5 minutes · \(RV_t\) : variance réalisée du jour \(t\)</p>
       <p>Avec 288 mesures par jour au lieu d'une seule, \(RV_t\) est bien plus précis que \(r_t^2\). Dans le laboratoire, elle est calculée avec les bougies de 5 minutes de Binance pour ETH, WBTC, SOL et WBTC / ETH. Pour HYPE et QQQ, faute d'un long historique de 5 minutes, on prend la variance Garman-Klass de chaque bougie (<a class="chref" href="#sec-3-3">3.3</a>).</p>
-      <p><strong>Le modèle.</strong> On note \(x_t\) la variance mesurée le jour \(t\). On calcule ses moyennes sur la dernière semaine et sur le dernier mois (7 et 30 jours en crypto, 5 et 22 séances en bourse), puis on écrit la variance moyenne des \(T\) prochains jours comme une combinaison des trois :</p>
-      <div class="math deriv">\[ \begin{aligned} \bar x^{(s)}_t &= \frac{1}{7}\sum_{k=0}^{6} x_{t-k} && \small\text{moyenne de la dernière semaine} \\[3pt] \bar x^{(m)}_t &= \frac{1}{30}\sum_{k=0}^{29} x_{t-k} && \small\text{moyenne du dernier mois} \\[3pt] \frac{1}{T}\sum_{k=1}^{T} x_{t+k} &\approx \beta_0 + \beta_j\,x_t + \beta_s\,\bar x^{(s)}_t + \beta_m\,\bar x^{(m)}_t && \small\text{variance moyenne prévue sur l'horizon} \\[3pt] \sigma_{\text{HAR}} &= \sqrt{\beta_0 + \beta_j\,x_t + \beta_s\,\bar x^{(s)}_t + \beta_m\,\bar x^{(m)}_t} && \small\text{volatilité journalière moyenne sur l'horizon} \end{aligned} \]</div><p class="f-leg">\(x_t\) : variance mesurée le jour \(t\) (variance réalisée, ou Garman-Klass) · \(\bar x^{(s)}_t, \bar x^{(m)}_t\) : moyennes sur la semaine et sur le mois · \(\beta_0, \beta_j, \beta_s, \beta_m\) : coefficients estimés · \(T\) : horizon en jours</p>
-      <p><strong>D'où viennent les \(\beta\).</strong> Ils ne sont pas fixés à l'avance : on les choisit pour que le modèle se trompe le moins possible sur le passé. Pour chaque jour passé \(t\) dont on connaît déjà les \(T\) jours suivants, on compare la variance moyenne réellement observée \(y_t\) à la prévision \(\hat y_t\), et on cherche les quatre \(\beta\) qui minimisent la somme des erreurs au carré \(\sum_t (y_t - \hat y_t)^2\). C'est la méthode des <a class="lexref" href="#lex-mco" title="Méthode qui choisit les coefficients d'une formule pour minimiser la somme des carrés des erreurs sur les données passées.">moindres carrés</a>, celle qui trace la droite la plus proche d'un nuage de points. Contrairement à GARCH, il n'y a pas d'optimisation par essais successifs : les \(\beta\) s'obtiennent en résolvant un système de quatre équations. Dans le laboratoire, comme pour GARCH, ils sont réestimés toutes les 30 bougies avec les seules données passées, à partir de 120 bougies ; une prévision négative, rare, est remplacée par la moyenne du mois.</p>
-      <p><strong>Pourquoi on parle de « mémoire en escalier ».</strong> En développant les deux moyennes, on retrouve le poids de chaque jour passé dans la prévision :</p>
-      <div class="math deriv">\[ \begin{aligned} \text{poids du jour } t &= \beta_j + \frac{\beta_s}{7} + \frac{\beta_m}{30} && \small\text{le dernier jour est dans les trois termes} \\[3pt] \text{poids des jours } t-1 \text{ à } t-6 &= \frac{\beta_s}{7} + \frac{\beta_m}{30} && \small\text{dans la semaine et le mois} \\[3pt] \text{poids des jours } t-7 \text{ à } t-29 &= \frac{\beta_m}{30} && \small\text{dans le mois seulement} \end{aligned} \]</div><p class="f-leg">\(\beta_j, \beta_s, \beta_m\) : poids du jour, de la semaine et du mois · \(t\) : dernier jour connu</p>
-      <p>Au lieu de la décroissance régulière \((1-\lambda)\lambda^k\) de l'EWMA, les poids forment un escalier à trois marches, dont les hauteurs sont choisies par les données. Avec seulement quatre coefficients, ce découpage imite une mémoire longue tout en réagissant vite au dernier jour ; c'est la raison de son succès dans les études de prévision ; sur le bitcoin, une étude de 2022 trouve qu'il prévoit mieux que les modèles GARCH, surtout à court terme. Comme pour GARCH, la constante \(\beta_0\) tire la prévision vers un niveau de long terme : si la variance restait longtemps égale à \(\bar x\), on aurait \(\bar x = \beta_0 + (\beta_j + \beta_s + \beta_m)\,\bar x\), donc \(\bar x = \beta_0 / (1 - \beta_j - \beta_s - \beta_m)\).</p>
-      <div class="box ex"><span class="lbl">Exemple chiffré</span>ETH, 21 novembre 2026, horizon d'une semaine (\(T = 7\)). Estimés sur les 1 045 jours passés dont la semaine suivante était connue au 4 novembre, les coefficients valent \(\beta_0 = 6{,}55 \cdot 10^{-4}\), \(\beta_j = 0{,}136\), \(\beta_s = 0{,}088\) et \(\beta_m = 0{,}218\). Les variances réalisées valent \(x_t = 31{,}64 \cdot 10^{-4}\) (le 21, soit 5,62 % de volatilité ce jour-là), \(\bar x^{(s)} = 19{,}24 \cdot 10^{-4}\) (4,39 %) et \(\bar x^{(m)} = 11{,}17 \cdot 10^{-4}\) (3,34 %) :
-        <div class="math deriv">\[ \begin{aligned} \sigma_{\text{HAR}}^2 &= 6{,}55 + 0{,}136 \times 31{,}64 + 0{,}088 \times 19{,}24 + 0{,}218 \times 11{,}17 && \small\text{en } 10^{-4} \\[3pt] &= 6{,}55 + 4{,}31 + 1{,}69 + 2{,}44 && \small\text{les quatre termes} \\[3pt] &= 14{,}99 \cdot 10^{-4} && \small\text{variance moyenne prévue} \\[3pt] \sigma_{\text{HAR}} &= \sqrt{0{,}001499} \approx 3{,}87\,\% \text{ par jour} \approx 74\,\% \text{ par an} && \small\text{annualisation du 2.2} \end{aligned} \]</div><p class="f-leg">\(10^{-4}\) : unité des variances (\(31{,}64 \cdot 10^{-4} = 0{,}003164\)) · \(\sigma_{\text{HAR}}\) : volatilité journalière moyenne prévue sur la semaine</p>
-        La prévision tombe entre la volatilité très agitée des derniers jours (5,6 %) et celle du mois (3,3 %). Avec \(\beta_j + \beta_s + \beta_m = 0{,}44\), le niveau de long terme vaut \(6{,}55 / (1 - 0{,}44) \approx 11{,}7 \cdot 10^{-4}\), soit 3,43 % par jour, très proche de la moyenne observée sur trois ans (3,40 %).</div>
+      <p><strong>Le modèle.</strong> On note \(x_t\) la variance mesurée le jour \(t\). On calcule ses moyennes sur la dernière semaine et sur le dernier mois (7 et 30 jours en crypto, 5 et 22 séances en bourse). On écrit ensuite le logarithme de la variance moyenne des \(T\) prochains jours comme une combinaison des logarithmes des trois mesures ; c'est la version <a class="lexref" href="#lex-loghar" title="Version du modèle HAR écrite sur les logarithmes des variances.">log-HAR</a>, la plus utilisée dans les études récentes :</p>
+      <div class="math deriv">\[ \begin{aligned} \bar x^{(s)}_t &= \frac{1}{7}\sum_{k=0}^{6} x_{t-k}, \qquad \bar x^{(m)}_t = \frac{1}{30}\sum_{k=0}^{29} x_{t-k} && \small\text{semaine, mois} \\[3pt] \ln\!\left(\frac{1}{T}\sum_{k=1}^{T} x_{t+k}\right) &\approx \beta_0 + \beta_j\ln x_t + \beta_s\ln\bar x^{(s)}_t + \beta_m\ln\bar x^{(m)}_t = \hat y_t && \small\text{prévision en log} \\[3pt] \sigma_{\text{HAR}}^2 &= e^{\,\hat y_t + s^2/2} && \small\text{retour aux variances} \\[3pt] \sigma_{\text{HAR}} &= \sqrt{\sigma_{\text{HAR}}^2} && \small\text{volatilité journalière} \end{aligned} \]</div><p class="f-leg">\(x_t\) : variance mesurée le jour \(t\) (variance réalisée, ou Garman-Klass) · \(\bar x^{(s)}_t, \bar x^{(m)}_t\) : moyennes sur la semaine et sur le mois · \(\beta_0, \beta_j, \beta_s, \beta_m\) : coefficients estimés · \(T\) : horizon en jours · \(s^2\) : variance des erreurs de la régression (en logarithme)</p>
+      <p><strong>Pourquoi les logarithmes.</strong> En crypto, la variance d'un jour peut être dix fois plus grande que la normale. Sur les variances elles-mêmes, ces quelques jours de pic dominent les moindres carrés, puisque les erreurs y sont mises au carré. En logarithme, un pic \(\times 10\) devient un écart de \(\ln 10 \approx 2{,}3\), exactement comme une journée dix fois plus calme : les jours extrêmes pèsent moins, et la prévision \(e^{\hat y}\) ne peut jamais être négative. Sur l'ETH, en prévision sans regarder l'avenir, cette version se trompe d'ailleurs moins que la version sur les variances.</p>
+      <p><strong>Le retour aux variances.</strong> On ne peut pas simplement prendre \(e^{\hat y}\) : la moyenne des logarithmes est plus petite que le logarithme de la moyenne, donc \(e^{\hat y}\) sous-estime la variance attendue. Si l'erreur de prévision en logarithme suit une loi normale de variance \(s^2\), la variance attendue vaut \(e^{\hat y + s^2/2}\) (propriété de la <i>loi log-normale</i>) ; \(s^2\) est la variance des erreurs de la régression sur le passé.</p>
+      <p><strong>D'où viennent les \(\beta\).</strong> Ils ne sont pas fixés à l'avance : on les choisit pour que le modèle se trompe le moins possible sur le passé. Pour chaque jour passé \(t\) dont on connaît déjà les \(T\) jours suivants, on compare le logarithme de la variance moyenne réellement observée, \(y_t\), à la prévision \(\hat y_t\), et on cherche les quatre \(\beta\) qui minimisent la somme des erreurs au carré \(\sum_t (y_t - \hat y_t)^2\). C'est la méthode des <a class="lexref" href="#lex-mco" title="Méthode qui choisit les coefficients d'une formule pour minimiser la somme des carrés des erreurs sur les données passées.">moindres carrés</a>, celle qui trace la droite la plus proche d'un nuage de points. Contrairement à GARCH, il n'y a pas d'optimisation par essais successifs : les \(\beta\) s'obtiennent en résolvant un système de quatre équations. Dans le laboratoire, comme pour GARCH, ils sont réestimés toutes les 30 bougies avec les seules données passées, à partir de 120 bougies.</p>
+      <p><strong>Trois horizons qui se multiplient.</strong> En appliquant l'exponentielle, la somme devient un produit : chaque horizon multiplie la prévision par une puissance de sa propre mesure.</p>
+      <div class="math deriv">\[ \begin{aligned} e^{\hat y_t} &= e^{\beta_0 + \beta_j\ln x_t + \beta_s\ln\bar x^{(s)}_t + \beta_m\ln\bar x^{(m)}_t} \\[3pt] &= e^{\beta_0}\cdot e^{\beta_j\ln x_t}\cdot e^{\beta_s\ln\bar x^{(s)}_t}\cdot e^{\beta_m\ln\bar x^{(m)}_t} && \small\text{l'exponentielle d'une somme est un produit} \\[3pt] &= e^{\beta_0}\cdot x_t^{\,\beta_j}\cdot \big(\bar x^{(s)}_t\big)^{\beta_s}\cdot \big(\bar x^{(m)}_t\big)^{\beta_m} && \small e^{b\ln x} = x^{b} \end{aligned} \]</div><p class="f-leg">\(\beta_j, \beta_s, \beta_m\) : poids du jour, de la semaine et du mois · \(t\) : dernier jour connu · \(e^{b\ln x} = x^b\) : propriété du logarithme</p>
+      <p>Au lieu de la décroissance régulière de l'EWMA, la prévision mélange trois horizons dont les poids sont choisis par les données ; le dernier jour compte dans les trois mesures. Avec seulement quatre coefficients, ce mélange imite une mémoire longue tout en réagissant vite au dernier jour ; c'est la raison de son succès dans les études de prévision ; sur le bitcoin, une étude de 2022 trouve qu'il prévoit mieux que les modèles GARCH, surtout à court terme. Comme pour GARCH, la constante \(\beta_0\) tire la prévision vers un niveau de long terme : si la variance restait longtemps égale à \(\bar x\), on aurait \(\ln\bar x = \beta_0 + (\beta_j + \beta_s + \beta_m)\ln\bar x\), donc \(\ln\bar x = \beta_0 / (1 - \beta_j - \beta_s - \beta_m)\).</p>
+      <div class="box ex"><span class="lbl">Exemple chiffré</span>ETH, 21 novembre 2026, horizon d'une semaine (\(T = 7\)). Estimés sur les 1 045 jours passés dont la semaine suivante était connue au 4 novembre, les coefficients valent \(\beta_0 = -3{,}022\), \(\beta_j = 0{,}178\), \(\beta_s = 0{,}211\) et \(\beta_m = 0{,}173\), avec \(s^2 = 0{,}259\). Les variances réalisées valent \(x_t = 31{,}64 \cdot 10^{-4}\) (le 21, soit 5,62 % de volatilité ce jour-là), \(\bar x^{(s)} = 19{,}24 \cdot 10^{-4}\) (4,39 %) et \(\bar x^{(m)} = 11{,}17 \cdot 10^{-4}\) (3,34 %), soit en logarithme \(-5{,}756\), \(-6{,}253\) et \(-6{,}797\) :
+        <div class="math deriv">\[ \begin{aligned} \hat y &= -3{,}022 + 0{,}178 \times (-5{,}756) + 0{,}211 \times (-6{,}253) + 0{,}173 \times (-6{,}797) && \small\text{en log} \\[3pt] &= -3{,}022 - 1{,}027 - 1{,}318 - 1{,}173 = -6{,}541 && \small\text{coefficients non arrondis} \\[3pt] e^{\hat y} &= e^{-6{,}541} \approx 14{,}43 \cdot 10^{-4} && \small\text{sans correction} \\[3pt] \sigma_{\text{HAR}}^2 &= e^{-6{,}541 + 0{,}259/2} = 14{,}43 \cdot 10^{-4} \times e^{0{,}130} \approx 16{,}43 \cdot 10^{-4} && \small\text{correction} \\[3pt] \sigma_{\text{HAR}} &= \sqrt{0{,}001643} \approx 4{,}05\,\% \text{ par jour} \approx 77\,\% \text{ par an} && \small\text{2.2} \end{aligned} \]</div><p class="f-leg">\(10^{-4}\) : unité des variances (\(31{,}64 \cdot 10^{-4} = 0{,}003164\)) · \(\hat y\) : prévision du logarithme de la variance · \(\sigma_{\text{HAR}}\) : volatilité journalière moyenne prévue sur la semaine</p>
+        La prévision tombe entre la volatilité très agitée des derniers jours (5,6 %) et celle du mois (3,3 %). Avec \(\beta_j + \beta_s + \beta_m = 0{,}562\), le niveau de long terme vaut \(e^{-3{,}022/0{,}438 + 0{,}130} \approx 11{,}5 \cdot 10^{-4}\), soit 3,39 % par jour, très proche de la moyenne observée sur trois ans (3,40 %).</div>
       <h3 id="sec-3-7">3.7 DVOL : la volatilité attendue par le marché</h3>
       <p class="fam-line">Le DVOL appartient à la famille des <strong>anticipations du marché</strong>.</p>
       <p>Les six estimateurs précédents sont calculés à partir des prix passés. Le <strong><a class="lexref" href="#lex-dvol" title="Indice de Deribit : volatilité annualisée que le marché des options attend pour les 30 prochains jours, pour le bitcoin ou l'ether.">DVOL</a></strong>, calculé par la plateforme d'options Deribit, mesure au contraire la volatilité que le marché <em>attend</em> pour les 30 prochains jours. Il existe pour le bitcoin et pour l'ether.</p>
@@ -1426,7 +1430,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     <div class="prose">
       <h2>De la volatilité à la largeur de plage</h2>
       <figure class="blueprint" aria-hidden="true"><figcaption>Fig. 5 · Le principe de réflexion</figcaption><svg viewBox="0 0 640 170" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="f5grad" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="70"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.30"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs><path class="bp-l" d="M60 20 V150 H600"/><path d="M260 70 C261.6 68.4 264.9 65.1 268.1 62.1 C271.3 59.1 273 56.7 276.2 55.2 C279.4 53.7 281 56.5 284.3 54.5 C287.5 52.5 289.1 47.6 292.4 45.1 C295.6 42.6 297.2 42.3 300.5 42.1 C303.7 41.8 305.3 42.5 308.6 43.9 C311.8 45.2 313.4 47.2 316.7 48.8 C319.9 50.4 321.5 50.7 324.8 52 C328 53.2 329.6 54.2 332.9 55 C336.1 55.9 337.7 57.3 341 56.1 C344.2 54.8 345.8 50.8 349 48.9 C352.3 46.9 353.9 47.2 357.1 46.4 C360.4 45.6 362 45.3 365.2 45 C368.5 44.8 370.1 44.7 373.3 45.1 C376.6 45.6 378.2 46.1 381.4 47.3 C384.7 48.5 386.3 52.3 389.5 51.1 C392.8 49.9 394.4 43.5 397.6 41.3 C400.9 39.1 402.5 41 405.7 40.1 C409 39.2 410.6 38.1 413.8 36.8 C417 35.5 418.7 33.7 421.9 33.6 C425.1 33.4 426.8 34.8 430 36 C433.2 37.2 434.8 40.5 438 39.6 C441.2 38.8 442.8 35 446 31.8 C449.2 28.7 450.8 25.7 454 23.8 C457.2 22 458.8 23.3 462 22.4 C465.2 21.6 466.8 20.8 470 19.7 C473.2 18.6 474.8 16.9 478 16.8 C481.2 16.8 482.8 18.9 486 19.4 C489.2 19.9 490.8 20 494 19.4 C497.2 18.8 498.8 17.4 502 16.3 C505.2 15.2 506.8 14 510 14.1 C513.2 14.3 514.8 16.4 518 17.2 C521.2 18 522.8 17.4 526 18 C529.2 18.7 530.8 20 534 20.4 C537.2 20.8 538.8 19.4 542 20 C545.2 20.5 546.8 22.5 550 23.2 C553.2 23.9 554.8 23.9 558 23.6 C561.2 23.2 562.8 22.8 566 21.5 C569.2 20.1 570.8 17.9 574 17 C577.2 16.1 578.8 16.3 582 16.9 C585.2 17.5 588.4 19.4 590 20 L590 70 L260 70 Z" style="fill:url(#f5grad);stroke:none"/><path class="bp-d" d="M60 70 H600"/><text class="bp-ta" x="66" y="62">borne a</text><path class="bp-a" d="M260 70 C261.6 68.4 264.9 65.1 268.1 62.1 C271.3 59.1 273 56.7 276.2 55.2 C279.4 53.7 281 56.5 284.3 54.5 C287.5 52.5 289.1 47.6 292.4 45.1 C295.6 42.6 297.2 42.3 300.5 42.1 C303.7 41.8 305.3 42.5 308.6 43.9 C311.8 45.2 313.4 47.2 316.7 48.8 C319.9 50.4 321.5 50.7 324.8 52 C328 53.2 329.6 54.2 332.9 55 C336.1 55.9 337.7 57.3 341 56.1 C344.2 54.8 345.8 50.8 349 48.9 C352.3 46.9 353.9 47.2 357.1 46.4 C360.4 45.6 362 45.3 365.2 45 C368.5 44.8 370.1 44.7 373.3 45.1 C376.6 45.6 378.2 46.1 381.4 47.3 C384.7 48.5 386.3 52.3 389.5 51.1 C392.8 49.9 394.4 43.5 397.6 41.3 C400.9 39.1 402.5 41 405.7 40.1 C409 39.2 410.6 38.1 413.8 36.8 C417 35.5 418.7 33.7 421.9 33.6 C425.1 33.4 426.8 34.8 430 36 C433.2 37.2 434.8 40.5 438 39.6 C441.2 38.8 442.8 35 446 31.8 C449.2 28.7 450.8 25.7 454 23.8 C457.2 22 458.8 23.3 462 22.4 C465.2 21.6 466.8 20.8 470 19.7 C473.2 18.6 474.8 16.9 478 16.8 C481.2 16.8 482.8 18.9 486 19.4 C489.2 19.9 490.8 20 494 19.4 C497.2 18.8 498.8 17.4 502 16.3 C505.2 15.2 506.8 14 510 14.1 C513.2 14.3 514.8 16.4 518 17.2 C521.2 18 522.8 17.4 526 18 C529.2 18.7 530.8 20 534 20.4 C537.2 20.8 538.8 19.4 542 20 C545.2 20.5 546.8 22.5 550 23.2 C553.2 23.9 554.8 23.9 558 23.6 C561.2 23.2 562.8 22.8 566 21.5 C569.2 20.1 570.8 17.9 574 17 C577.2 16.1 578.8 16.3 582 16.9 C585.2 17.5 588.4 19.4 590 20" style="stroke-dasharray:5 5;opacity:.55"/><path class="bp-a" d="M70 140 C71.6 139.5 74.8 139.4 77.9 137.4 C81.1 135.4 82.7 131.5 85.8 130 C89 128.5 90.6 131 93.8 129.9 C96.9 128.7 98.5 126.5 101.7 124.3 C104.8 122 106.4 120.1 109.6 118.6 C112.8 117 114.3 117.4 117.5 116.5 C120.7 115.6 122.3 113.2 125.4 114.2 C128.6 115.2 130.2 120 133.3 121.5 C136.5 122.9 138.1 120.5 141.2 121.4 C144.4 122.2 146 126.8 149.2 125.7 C152.3 124.7 153.9 119.6 157.1 116.1 C160.2 112.6 161.8 109.6 165 108 C168.2 106.4 169.8 108.9 172.9 108.1 C176.1 107.3 177.7 106.5 180.8 104 C184 101.4 185.6 97.4 188.8 95.4 C191.9 93.5 193.5 95.1 196.7 94 C199.8 92.9 201.4 90.8 204.6 89.9 C207.8 89 209.3 89.7 212.5 89.4 C215.7 89.1 217.3 88.4 220.4 88.5 C223.6 88.5 225.2 90.7 228.3 89.6 C231.5 88.6 233.1 85.4 236.2 83.1 C239.4 80.8 241 79.3 244.2 78.1 C247.3 77 248.9 79.1 252.1 77.4 C255.2 75.8 258.4 71.5 260 70 C261.6 71.6 264.9 74.9 268.1 77.9 C271.3 80.9 273 83.3 276.2 84.8 C279.4 86.3 281 83.5 284.3 85.5 C287.5 87.5 289.1 92.4 292.4 94.9 C295.6 97.4 297.2 97.7 300.5 97.9 C303.7 98.2 305.3 97.5 308.6 96.1 C311.8 94.8 313.4 92.8 316.7 91.2 C319.9 89.6 321.5 89.3 324.8 88 C328 86.8 329.6 85.8 332.9 85 C336.1 84.1 337.7 82.7 341 83.9 C344.2 85.2 345.8 89.2 349 91.1 C352.3 93.1 353.9 92.8 357.1 93.6 C360.4 94.4 362 94.7 365.2 95 C368.5 95.2 370.1 95.3 373.3 94.9 C376.6 94.4 378.2 93.9 381.4 92.7 C384.7 91.5 386.3 87.7 389.5 88.9 C392.8 90.1 394.4 96.5 397.6 98.7 C400.9 100.9 402.5 99 405.7 99.9 C409 100.8 410.6 101.9 413.8 103.2 C417 104.5 418.7 106.3 421.9 106.4 C425.1 106.6 426.8 105.2 430 104 C433.2 102.8 434.8 99.5 438 100.4 C441.2 101.2 442.8 105 446 108.2 C449.2 111.3 450.8 114.3 454 116.2 C457.2 118 458.8 116.7 462 117.6 C465.2 118.4 466.8 119.2 470 120.3 C473.2 121.4 474.8 123.1 478 123.2 C481.2 123.2 482.8 121.1 486 120.6 C489.2 120.1 490.8 120 494 120.6 C497.2 121.2 498.8 122.6 502 123.7 C505.2 124.8 506.8 126 510 125.9 C513.2 125.7 514.8 123.6 518 122.8 C521.2 122 522.8 122.6 526 122 C529.2 121.3 530.8 120 534 119.6 C537.2 119.2 538.8 120.6 542 120 C545.2 119.5 546.8 117.5 550 116.8 C553.2 116.1 554.8 116.1 558 116.4 C561.2 116.8 562.8 117.2 566 118.5 C569.2 119.9 570.8 122.1 574 123 C577.2 123.9 578.8 123.7 582 123.1 C585.2 122.5 588.4 120.6 590 120"/><circle class="bp-fs" cx="260" cy="70" r="4.5"/><text class="bp-ts" x="598" y="28">reflet</text><text class="bp-t" x="598" y="124">prix</text><text class="bp-t" x="592" y="165">T</text></svg></figure>
-      <p class="chap-intro">Un LP veut savoir quelle est la probabilité que le prix sorte de sa plage avant qu'il ne la réajuste. On pose le modèle (<a class="chref" href="#sec-5-1">5.1</a>), on calcule la probabilité de toucher une borne (<a class="chref" href="#sec-5-2">5.2</a>), puis l'une des deux (<a class="chref" href="#sec-5-3">5.3</a>). On inverse enfin la formule pour choisir la plage (<a class="chref" href="#sec-5-4">5.4</a>) et on l'applique à l'ETH (<a class="chref" href="#sec-5-5">5.5</a>).</p>
+      <p class="chap-intro">Un LP veut savoir quelle est la probabilité que le prix sorte de sa plage avant qu'il ne la réajuste. On pose le modèle (<a class="chref" href="#sec-5-1">5.1</a>), on calcule la probabilité de toucher une borne (<a class="chref" href="#sec-5-2">5.2</a>), puis l'une des deux (<a class="chref" href="#sec-5-3">5.3</a>). On inverse enfin la formule pour choisir la plage (<a class="chref" href="#sec-5-4">5.4</a>), on l'applique à l'ETH (<a class="chref" href="#sec-5-5">5.5</a>), puis on la compare à deux autres méthodes (<a class="chref" href="#sec-5-6">5.6</a>).</p>
 
       <h3 id="sec-5-1">5.1 Le modèle</h3>
       <p>On note \(T\) l'<strong>horizon de réajustement</strong> (en années) et on suppose que le logarithme du prix suit un mouvement brownien sans tendance. Le rendement total sur l'horizon suit alors une loi normale :</p>
@@ -1463,6 +1467,18 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
         <tr><td>Chaque semaine</td><td>[1 502 ; 1 892]</td><td>≈ 1 155</td><td>× 18</td></tr>
         <tr><td>Chaque mois</td><td>[1 327 ; 2 141]</td><td>≈ 2 391</td><td>× 9</td></tr></tbody></table></div></div>
       <div class="box concret"><span class="lbl">Concrètement · ce que dit la formule</span>La demi-largeur \(a\) est proportionnelle à \(\sigma\) et à \(\sqrt{T}\). Doubler la volatilité oblige à doubler la largeur de la plage (en logarithme). Réajuster 4 fois plus souvent permet de la diviser par 2. Une plage étroite rapporte plus de frais par franc investi, mais il faut alors la surveiller et la déplacer souvent, ce qui coûte du <a class="lexref" href="#lex-gas" title="Frais payés au réseau pour chaque opération (dépôt, retrait, échange).">gas</a>.</div>
+      <h3 id="sec-5-6">5.6 D'autres façons de choisir la largeur</h3>
+      <p>Toutes les méthodes simples donnent une demi-largeur de la même forme, \(a = z \cdot \sigma\sqrt{T}\) : elles ne diffèrent que par le choix de \(z\). Avec le risque de sortie (5.4), \(z\) vient du principe de réflexion. Deux autres méthodes courantes font aussi un lien direct entre la volatilité et la largeur de la plage.</p>
+      <p><strong>Un multiple fixe (bandes de Bollinger).</strong> On prend \(z = k\), choisi à la main, souvent \(k = 2\). C'est la méthode des bandes de Bollinger, utilisée par des gestionnaires automatiques de liquidité comme Gamma Strategies. Elle est très simple, mais \(k\) n'est relié à aucun risque : on peut seulement calculer après coup le risque qu'il implique, avec la formule du <a class="chref" href="#sec-5-3">5.3</a>. Pour \(k = 2\), \(p_{\text{sortie}} \approx 4\,[1 - \Phi(2)] \approx 9{,}1\,\%\).</p>
+      <p><strong>Le temps moyen dans la plage.</strong> On choisit la plage pour que le prix y reste en moyenne \(T\) jours. On note \(f(x)\) le temps moyen avant de toucher \(+a\) ou \(-a\) en partant de \(x\) (en logarithme, comme au 5.1). Pendant un temps très court \(dt\), le rendement \(\Delta X\) a une moyenne nulle et une variance \(\sigma^2\,dt\) (2.2) :</p>
+      <div class="math deriv">\[ \begin{aligned} f(x) &= dt + \mathbb{E}\big[f(x + \Delta X)\big] && \small\text{attendre } dt \text{, puis repartir} \\[3pt] &\approx dt + f(x) + f'(x)\,\mathbb{E}[\Delta X] + \tfrac{1}{2}f''(x)\,\mathbb{E}[\Delta X^2] && \small\text{développement de Taylor} \\[3pt] &= dt + f(x) + \tfrac{1}{2}f''(x)\,\sigma^2\,dt && \small\text{moyenne 0, variance } \sigma^2 dt \\[3pt] \tfrac{1}{2}\sigma^2 f''(x) &= -1 && \small\text{on simplifie, puis on divise par } dt \\[3pt] f(x) &= \frac{a^2 - x^2}{\sigma^2} && \small\text{parabole nulle en } \pm a \\[3pt] f(0) = \frac{a^2}{\sigma^2} = T &\;\Longrightarrow\; a = \sigma\sqrt{T} && \small\text{on part du milieu : } z = 1 \end{aligned} \]</div><p class="f-leg">\(f(x)\) : temps moyen avant de toucher une borne en partant de \(x\) · \(\Delta X\) : rendement pendant \(dt\) · \(f', f''\) : dérivées première et seconde · \(\sigma\) : volatilité annuelle · \(T\) : horizon en années</p>
+      <p>Le résultat est élégant : avec la demi-largeur \(\sigma\sqrt{T}\), la plage tient en moyenne exactement \(T\) jours. Mais une moyenne cache beaucoup de sorties précoces : d'après le tableau du <a class="chref" href="#sec-5-3">5.3</a>, \(z = 1\) donne un risque de sortie avant \(T\) d'environ 63 %, compensé par des plages qui tiennent bien plus longtemps.</p>
+      <div class="box ex"><span class="lbl">Exemple chiffré · les trois méthodes sur l'ETH</span>Avec les données du <a class="chref" href="#sec-5-5">5.5</a> (\(P_0 = 1\,686\), \(\sigma = 50{,}7\,\%\), réajustement chaque semaine, donc \(s = 0{,}0702\)) :
+        <div class="tw"><table><thead><tr><th>Méthode</th><th>z</th><th>Plage</th><th>Risque de sortie</th><th>Efficacité</th></tr></thead><tbody>
+        <tr><td>Risque p = 20 % (5.4)</td><td>1,645</td><td>[1 502 ; 1 892]</td><td>20 % (choisi)</td><td>× 18</td></tr>
+        <tr><td>Multiple fixe k = 2</td><td>2</td><td>[1 465 ; 1 940]</td><td>≈ 9 % (implicite)</td><td>× 15</td></tr>
+        <tr><td>Temps moyen</td><td>1</td><td>[1 572 ; 1 809]</td><td>≈ 63 % (implicite)</td><td>× 29</td></tr></tbody></table></div>
+        Plus z est grand, plus la plage est large et sûre, mais moins elle est efficace. Le laboratoire permet de choisir l'une des trois méthodes ; le backtest compare alors les plages quittées au risque visé ou implicite.</div>
     </div>
   </section>
 
@@ -1657,9 +1673,19 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
           <input id="vHzR" type="range" min="1" max="90" step="1" value="7" aria-label="Horizon de réajustement en jours">
         </div>
         <div class="ctl">
+          <span class="hint">Méthode pour passer de la volatilité à la largeur de la plage (5.4, 5.6) :</span>
+          <div class="presets" id="vWm" role="group" aria-label="Méthode de largeur"><button type="button" data-m="p" class="on">Risque p</button><button type="button" data-m="k">Multiple fixe k</button><button type="button" data-m="t">Temps moyen</button></div>
+          <span class="hint" id="vWmH"></span>
+        </div>
+        <div class="ctl" id="vPBox">
           <div class="ctl-head"><label for="vPN">Risque de sortie p (%)</label><input id="vPN" type="number" min="1" max="60" step="1" aria-label="Risque de sortie accepté en pour cent"></div>
           <input id="vP" type="range" min="1" max="60" step="1" value="20" aria-label="Risque de sortie accepté">
           <span class="hint">Probabilité que le prix touche une borne avant le réajustement.</span>
+        </div>
+        <div class="ctl" id="vKBox" style="display:none">
+          <div class="ctl-head"><label for="vKN">Multiple k</label><input id="vKN" type="number" min="0.5" max="4" step="0.1" aria-label="Multiple k de la volatilité"></div>
+          <input id="vK" type="range" min="0.5" max="4" step="0.1" value="2" aria-label="Multiple k de la volatilité">
+          <span class="hint">Demi-largeur a = k · σ√T, comme une bande de Bollinger.</span>
         </div>
       </aside>
 
@@ -1743,7 +1769,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       <h2>Les limites de la méthode</h2>
       <p class="chap-intro">Les formules des chapitres 3 et 5 reposent sur un modèle simple. Voici ce qu'il laisse de côté ; le backtest du <a class="chref" href="#vBt">laboratoire</a> permet de mesurer l'effet de ces limites sur chaque pool.</p>
       <h3 id="sec-9-1">9.1 Les queues épaisses</h3>
-      <p>Les cryptomonnaies font beaucoup plus de très grands mouvements que ne le prévoit la loi normale. Le risque de sortie réel est donc un peu <strong>plus élevé</strong> que celui calculé au <a class="chref" href="#c5">chapitre 5</a>.</p>
+      <p>Les cryptomonnaies font beaucoup plus de très grands mouvements que ne le prévoit la loi normale. Le risque de sortie réel est donc un peu <strong>plus élevé</strong> que celui calculé au <a class="chref" href="#c5">chapitre 5</a>. GARCH en tient compte pour estimer ses paramètres (loi de Student, 3.5), mais la plage elle-même reste calculée avec la loi normale.</p>
       <h3 id="sec-9-2">9.2 La volatilité change</h3>
       <p>Une estimation sur 30 jours réagit vite mais varie beaucoup ; une estimation sur 180 jours est stable mais en retard. L'EWMA (<a class="chref" href="#sec-3-4">3.4</a>) est un compromis entre les deux.</p>
       <h3 id="sec-9-3">9.3 Les mèches on-chain</h3>
@@ -1783,6 +1809,9 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
         <dt id="lex-har">HAR</dt><dd><i>Heterogeneous AutoRegressive</i>, modèle de Corsi (2009) : la variance des prochains jours est une combinaison de la variance du dernier jour, de la dernière semaine et du dernier mois, avec des poids estimés sur l'historique (3.6).</dd>
         <dt id="lex-rv">Variance réalisée</dt><dd>Somme des carrés des rendements intra-journaliers (ici toutes les 5 minutes) : mesure directe de la variance d'un jour (3.6).</dd>
         <dt id="lex-mco">Moindres carrés</dt><dd>Méthode qui choisit les coefficients d'une formule pour que la somme des carrés des erreurs sur les données passées soit la plus petite possible (3.6).</dd>
+        <dt id="lex-queues">Queues épaisses</dt><dd>Les très grands mouvements sont beaucoup plus fréquents que ne le prévoit la loi normale (3.5, 9.1).</dd>
+        <dt id="lex-student">Loi de Student</dt><dd>Loi en cloche aux queues plus épaisses que la loi normale ; son paramètre ν (degrés de liberté) règle l'épaisseur des queues, et on retrouve la loi normale quand ν devient très grand (3.5).</dd>
+        <dt id="lex-loghar">log-HAR</dt><dd>Version du modèle HAR écrite sur les logarithmes des variances : les pics pèsent moins sur l'estimation et la prévision est toujours positive (3.6).</dd>
         <dt id="lex-meche">Mèche</dt><dd>Prix extrême isolé dans une bougie (un plus haut ou un plus bas très éloigné du reste), souvent dû à un seul gros échange.</dd>
         <dt id="lex-correlation">Corrélation</dt><dd>Nombre entre −1 et 1 qui mesure à quel point deux séries bougent ensemble (1 : toujours dans le même sens).</dd>
         <dt id="lex-reflexion">Principe de réflexion</dt><dd>Propriété du mouvement brownien : après avoir touché une borne, le chemin et son reflet dans un miroir posé sur la borne sont aussi probables l'un que l'autre.</dd>
@@ -1824,7 +1853,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
         <span class="ft-h">Le projet</span>
         <a href="https://tm-hub-phi.vercel.app/">← Tous les outils du TM</a>
         <a href="https://github.com/Alosoris/Volatilit--labo" target="_blank" rel="noopener">Code source sur GitHub ↗</a>
-        <span>Dernière mise à jour : 16 décembre 2026</span>
+        <span>Dernière mise à jour : 19 décembre 2026</span>
       </div>
       <div class="ft-col">
         <span class="ft-h">Réalisation</span>
@@ -2221,7 +2250,10 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   const GKC = 2*Math.LN2-1, LN_TICK = Math.log(1.0001);
   const ALL_EST = [ {k:'cc',n:'Close-to-close',c:'--hold'}, {k:'pk',n:'Parkinson',c:'--accent'}, {k:'gk',n:'Garman-Klass',c:'--v2'}, {k:'ew',n:'EWMA',c:'--ewm'}, {k:'ga',n:'GARCH',c:'--garch'}, {k:'ha',n:'HAR',c:'--har'}, {k:'dv',n:'DVOL',c:'--dvol'} ];
   let EST = ALL_EST;   // le DVOL n'existe que pour les pools ETH et BTC
-  const S = { pool:0, src:'on', win:90, est:'cc', lam:0.94, hz:7, p:0.20, reb:false };
+  const S = { pool:0, src:'on', win:90, est:'cc', lam:0.94, hz:7, p:0.20, reb:false, wm:'p', kz:2 };
+  // méthode de largeur (chapitre 5) : 'p' = risque de toucher une borne (5.4), 'k' = multiple fixe de σ√T (5.6), 't' = temps moyen dans la plage, z = 1 (5.6)
+  const zSel=()=> S.wm==='k' ? S.kz : S.wm==='t' ? 1 : zFor(S.p);
+  const pT=()=> S.wm==='p' ? S.p : pExit(zSel());   // risque visé, ou risque implicite des méthodes k et temps moyen
   const PCAL = [0.05,0.10,0.15,0.20,0.25,0.30,0.35,0.40,0.45,0.50,0.55,0.60];
   const PAD = {l:62,r:14,t:18,b:30};
 
@@ -2259,24 +2291,32 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   // ---------- GARCH(1,1) avec ciblage de variance (3.5) ----------
   // α et β réestimés tous les 30 bougies par maximum de vraisemblance, avec les seules données passées (à partir de 120 bougies)
   const GA_MIN=120, GA_STEP=30, gaCache={};
-  function nelder(f,x0){ // Nelder-Mead en 2 dimensions
-    let P=[x0,[x0[0]+0.6,x0[1]],[x0[0],x0[1]+0.6]].map(x=>({x,v:f(x)}));
-    for(let it=0;it<160;it++){ P.sort((a,b)=>a.v-b.v); const [b,g,w]=P, c=[(b.x[0]+g.x[0])/2,(b.x[1]+g.x[1])/2];
-      const at=t=>[c[0]+t*(w.x[0]-c[0]),c[1]+t*(w.x[1]-c[1])], r={x:at(-1)}; r.v=f(r.x);
-      if(r.v<b.v){ const e={x:at(-2)}; e.v=f(e.x); P[2]=e.v<r.v?e:r; }
-      else if(r.v<g.v) P[2]=r;
-      else { const k={x:at(r.v<w.v?-0.5:0.5)}; k.v=f(k.x); if(k.v<Math.min(w.v,r.v)) P[2]=k; else P=[b,...[g,w].map(q=>{ const x=[(q.x[0]+b.x[0])/2,(q.x[1]+b.x[1])/2]; return {x,v:f(x)}; })]; }
-      if(Math.abs(P[2].v-P[0].v)<1e-9) break; }
+  function nelder(f,x0){ // Nelder-Mead en n dimensions
+    const d=x0.length; let P=[x0,...x0.map((_,k)=>x0.map((v,i)=>i===k?v+0.6:v))].map(x=>({x,v:f(x)}));
+    const mix=(a,b,t)=>a.map((v,i)=>v+t*(b[i]-v));
+    for(let it=0;it<200*d;it++){ P.sort((a,b)=>a.v-b.v); const w=P[d], c=P.slice(0,d).reduce((s,q)=>s.map((v,i)=>v+q.x[i]/d),new Array(d).fill(0));
+      const r={x:mix(c,w.x,-1)}; r.v=f(r.x);
+      if(r.v<P[0].v){ const e={x:mix(c,w.x,-2)}; e.v=f(e.x); P[d]=e.v<r.v?e:r; }
+      else if(r.v<P[d-1].v) P[d]=r;
+      else { const k={x:mix(c,w.x,r.v<w.v?-0.5:0.5)}; k.v=f(k.x); if(k.v<Math.min(w.v,r.v)) P[d]=k; else P=[P[0],...P.slice(1).map(q=>{ const x=mix(P[0].x,q.x,0.5); return {x,v:f(x)}; })]; }
+      if(Math.abs(P[d].v-P[0].v)<1e-9) break; }
     P.sort((a,b)=>a.v-b.v); return P[0].x; }
-  const gaPar=(y,vb)=>{ const p=0.999/(1+Math.exp(-y[0])), sh=1/(1+Math.exp(-y[1])); return {al:p*sh, be:p*(1-sh), p, om:vb*(1-p), vb}; };
+  // logarithme de la fonction Gamma (approximation de Lanczos), pour la densité de Student
+  function lnGamma(z){ const g=7, c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+    if(z<0.5) return Math.log(Math.PI/Math.sin(Math.PI*z))-lnGamma(1-z);
+    z-=1; let a=c[0]; const t=z+g+0.5; for(let k=1;k<9;k++) a+=c[k]/(z+k); return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a); }
+  // α, β et ν (degrés de liberté de la loi de Student, entre 2,1 et 50) tirés de nombres réels quelconques : l'optimisation reste sans contrainte
+  const gaPar=(y,vb)=>{ const p=0.999/(1+Math.exp(-y[0])), sh=1/(1+Math.exp(-y[1])), nu=2.1+47.9/(1+Math.exp(-y[2])); return {al:p*sh, be:p*(1-sh), p, nu, om:vb*(1-p), vb}; };
   function garchBase(s){
     const key=S.pool+'|'+S.src; if(gaCache[key]) return gaCache[key];
     const n=s.n, r=s.r, out={v:new Array(n).fill(NaN), par:new Array(n).fill(null)};
-    let y=[Math.log(0.9/0.099),Math.log(0.1/0.9)];
+    let y=[Math.log(0.9/0.099),Math.log(0.1/0.9),0];
     for(let t0=GA_MIN;t0<n;t0+=GA_STEP){
       let vb=0; for(let j=1;j<=t0;j++) vb+=r[j]*r[j]; vb/=t0;
-      const nll=x=>{ const q=gaPar(x,vb); let v=vb, L=0; for(let j=1;j<=t0;j++){ const r2=r[j]*r[j]; L+=Math.log(v)+r2/v; v=q.om+q.al*r2+q.be*v; } return L; };
-      const a=nelder(nll,y), b=nelder(nll,[2.2,-2.2]); y=nll(a)<=nll(b)?a:b;
+      // −ln(vraisemblance) avec une loi de Student de variance σ²_{t−1} (queues plus épaisses que la loi normale)
+      const nll=x=>{ const q=gaPar(x,vb), nu=q.nu, k=lnGamma((nu+1)/2)-lnGamma(nu/2)-0.5*Math.log(Math.PI*(nu-2)); let v=vb, L=0;
+        for(let j=1;j<=t0;j++){ const r2=r[j]*r[j]; L+=-k+0.5*Math.log(v)+(nu+1)/2*Math.log(1+r2/((nu-2)*v)); v=q.om+q.al*r2+q.be*v; } return L; };
+      const a=nelder(nll,y), b=nelder(nll,[2.2,-2.2,0]); y=nll(a)<=nll(b)?a:b;
       const q=gaPar(y,vb), end=Math.min(n-1,t0+GA_STEP-1); let v=vb;
       for(let j=1;j<=end;j++){ v=q.om+q.al*r[j]*r[j]+q.be*v; if(j>=t0){ out.v[j]=v; out.par[j]=q; } }   // v = σ_j² : variance prévue pour le lendemain
     }
@@ -2296,20 +2336,23 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   function harBase(s,h){
     const key=S.pool+'|'+S.src+'|'+h; if(haCache[key]) return haCache[key];
     const n=s.n, rvm=RVM[S.pool], bourse=(S.src==='lg'&&D[S.pool].lgN===252), Wk=bourse?5:7, Mo=bourse?22:30;
-    const x=new Array(n).fill(NaN); for(let j=0;j<n;j++) x[j]= rvm ? (rvm[s.dates[j].toISOString().slice(0,10)] ?? NaN) : s.gk[j];
+    const x=new Array(n).fill(NaN); for(let j=0;j<n;j++){ const v= rvm ? (rvm[s.dates[j].toISOString().slice(0,10)] ?? NaN) : s.gk[j]; x[j]=isFinite(v)?Math.max(v,1e-8):NaN; }   // plancher : ln 0 n'existe pas
     const C=[0]; for(let j=0;j<n;j++) C[j+1]=C[j]+(isFinite(x[j])?x[j]:NaN);
     const mean=(a,b)=>(C[b+1]-C[a])/(b-a+1);                       // moyenne de x_a … x_b
-    const reg=t=> t>=Mo-1 ? [1,x[t],mean(t-Wk+1,t),mean(t-Mo+1,t)] : null;
+    // log-HAR : on travaille sur les logarithmes des variances (jour, moyenne de la semaine, moyenne du mois)
+    const reg=t=> t>=Mo-1 ? [1,Math.log(x[t]),Math.log(mean(t-Wk+1,t)),Math.log(mean(t-Mo+1,t))] : null;
     const out={v:new Array(n).fill(NaN), par:new Array(n).fill(null), X:new Array(n).fill(null), base:rvm?'rv':'gk', Wk, Mo, src:rvm?D[S.pool].rv.src:''};
     for(let t0=Math.max(HA_MIN,Mo-1+h+60);t0<n;t0+=HA_STEP){
-      const A=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]], bb=[0,0,0,0]; let m=0;
-      for(let t=Mo-1;t+h<=t0;t++){ const X=reg(t), y=mean(t+1,t+h); if(!X||!X.every(isFinite)||!isFinite(y)) continue; m++;
+      const A=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]], bb=[0,0,0,0], rows=[]; let m=0;
+      for(let t=Mo-1;t+h<=t0;t++){ const X=reg(t), y=Math.log(mean(t+1,t+h)); if(!X||!X.every(isFinite)||!isFinite(y)) continue; m++; rows.push([X,y]);
         for(let a=0;a<4;a++){ bb[a]+=X[a]*y; for(let c=0;c<4;c++) A[a][c]+=X[a]*X[c]; } }
       const be=m>=40?solve4(A,bb):null; if(!be) continue;
+      let ss=0; for(const [X,y] of rows){ const e=y-(be[0]+be[1]*X[1]+be[2]*X[2]+be[3]*X[3]); ss+=e*e; } const s2=ss/(m-4);   // variance des erreurs (en logarithme)
       const end=Math.min(n-1,t0+HA_STEP-1);
       for(let j=t0;j<=end;j++){ const X=reg(j); if(!X||!X.every(isFinite)) continue;
-        let v=be[0]+be[1]*X[1]+be[2]*X[2]+be[3]*X[3]; if(!(v>0)) v=X[3];   // une prévision négative est remplacée par la moyenne du mois
-        out.v[j]=v; out.par[j]={b:be,m}; out.X[j]=X; }
+        const yh=be[0]+be[1]*X[1]+be[2]*X[2]+be[3]*X[3];
+        out.v[j]=Math.exp(yh+s2/2);                                   // retour aux variances : e^{ŷ + s²/2} (correction de la loi log-normale)
+        out.par[j]={b:be,m,s2,yh}; out.X[j]=X; }
     }
     return haCache[key]=out; }
   function compute(){
@@ -2358,7 +2401,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     for(let i=w-1;i<rb.length;i++){ let sb=0,se=0,sbb=0,see=0,sbe=0; for(let j=i-w+1;j<=i;j++){ sb+=rb[j]; se+=re[j]; sbb+=rb[j]*rb[j]; see+=re[j]*re[j]; sbe+=rb[j]*re[j]; }
       const cv=sbe-sb*se/w, vb=sbb-sb*sb/w, ve=see-se*se/w; out[ds[i+1]]=cv/Math.sqrt(vb*ve); }
     return rhoCache[w]=out; }
-  function range(sig){ const T=S.hz/365, sd=sig*Math.sqrt(T), z=zFor(S.p), a=z*sd, k=Math.exp(a); return {T,sd,z,a,k}; }
+  function range(sig){ const T=S.hz/365, sd=sig*Math.sqrt(T), z=zSel(), a=z*sd, k=Math.exp(a); return {T,sd,z,a,k}; }
 
   // ---------- backtest : chaque jour passé, la plage aurait-elle tenu ? ----------
   // efficacité d'une plage [P₀/k ; k·P₀] face à une position v2 de même montant (6.2)
@@ -2370,7 +2413,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       for(let t=0;t+h<n;t++){ const sd=arr[t]; if(!isFinite(sd)) continue; const a=z*sd*sT; nb++; if(Math.log(fmax[t]/s.c[t])>a || Math.log(s.c[t]/fmin[t])>a) out++; }
       return {nb,out,r:nb?out/nb:NaN}; };
     // détail au risque choisi : largeur moyenne, part des clôtures dans la plage, bougies avant la première sortie
-    const detail=k=>{ const z=zFor(S.p), arr=M[k]; let nb=0, out=0, wsum=0, inDays=0, before=0, esum=0, escore=0;
+    const detail=k=>{ const z=zSel(), arr=M[k]; let nb=0, out=0, wsum=0, inDays=0, before=0, esum=0, escore=0;
       for(let t=0;t+h<n;t++){ const sd=arr[t]; if(!isFinite(sd)) continue; const a=z*sd*sT, up=s.c[t]*Math.exp(a), dn=s.c[t]/Math.exp(a);
         nb++; wsum+=Math.exp(a)-1; let first=-1, ins=0; const E=Eff(Math.exp(a)); esum+=E;
         for(let j=1;j<=h;j++){ const cj=s.c[t+j]; if(cj<=up&&cj>=dn) ins++; if(first<0&&(cj>up||cj<dn)) first=j; }
@@ -2380,14 +2423,14 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
       return {nb,out,r:nb?out/nb:NaN,width,inside,before:out?before/out:NaN,emean:nb?esum/nb:NaN,score:nb?escore/(nb*h):NaN,naive:Eff(1+width)*inside}; };
     const cur={}, cal={}; EST.forEach(e=>{ cur[e.k]=detail(e.k); cal[e.k]=PCAL.map(p=>rate(e.k,p).r); });
     // plages successives sans chevauchement, pour l'estimateur choisi (en partant de la plus récente)
-    const z=zFor(S.p), arr=M[S.est], boxes=[];
+    const z=zSel(), arr=M[S.est], boxes=[];
     for(let t=n-1-h;t>=0;t-=h){ const sd=arr[t]; if(!isFinite(sd)) break; const k=Math.exp(z*sd*sT); const up=s.c[t]*k, dn=s.c[t]/k;
       let exitDay=-1, inDays=0; for(let j=1;j<=h;j++){ const cj=s.c[t+j]; if(cj<=up&&cj>=dn) inDays++; if(exitDay<0&&(cj>up||cj<dn)) exitDay=t+j; }
       boxes.push({t,t1:t+h,up,dn,sig:sd*M.sq,exitDay,inDays}); }
     boxes.reverse();
     // mode « réajuster dès la sortie » : une seule suite de plages dans le temps ; dès que le prix sort,
     // une nouvelle plage est posée à la clôture du jour de sortie (sinon, à la fin de l'horizon T)
-    const seq=k=>{ const z=zFor(S.p), arr=M[k], bx=[]; let t=arr.findIndex(v=>isFinite(v)), days=0, inDays=0, exits=0, wsum=0, esum=0, escore=0;
+    const seq=k=>{ const z=zSel(), arr=M[k], bx=[]; let t=arr.findIndex(v=>isFinite(v)), days=0, inDays=0, exits=0, wsum=0, esum=0, escore=0;
       while(t>=0 && t<n-1){ const sd=arr[t]; if(!isFinite(sd)){ t++; continue; }
         const kk=Math.exp(z*sd*sT), up=s.c[t]*kk, dn=s.c[t]/kk, end=Math.min(t+h,n-1), E=Eff(kk); wsum+=kk-1; esum+=E;
         let exitDay=-1, ins=0; for(let j=t+1;j<=end;j++){ if(s.c[j]<=up&&s.c[j]>=dn) ins++; if(s.c[j]>up||s.c[j]<dn){ exitDay=j; break; } }
@@ -2517,9 +2560,9 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     const NP=120, curve=sd=>{ const pts=[]; for(let j=0;j<=NP;j++){ const wv=wmax*j/NP, a=Math.log(1+wv/100); pts.push([F.X(wv),F.Y(pExit(a/sd))]); } return pts; };
     EST.forEach((e,i)=>{ if(e.k!==S.est && isFinite(sds[i])) line(ctx,curve(sds[i]),hexA(col(e.c),.8),1.3); });
     const si=EST.findIndex(e=>e.k===S.est); line(ctx,curve(sds[si]),col(EST[si].c),2.8);
-    line(ctx,[[pad.l,F.Y(S.p)],[w-pad.r,F.Y(S.p)]],col('--accent'),1.2,[4,3]);
-    ctx.font='600 11px '+col('--f-body'); ctx.fillStyle=col('--accent'); ctx.textAlign='right'; ctx.fillText('p = '+pc(S.p,0),w-pad.r-4,F.Y(S.p)-6);
-    const wsel=(M.rg.k-1)*100; dot(ctx,F.X(wsel),F.Y(S.p),5,col(EST[si].c),col('--surface'));
+    line(ctx,[[pad.l,F.Y(pT())],[w-pad.r,F.Y(pT())]],col('--accent'),1.2,[4,3]);
+    ctx.font='600 11px '+col('--f-body'); ctx.fillStyle=col('--accent'); ctx.textAlign='right'; ctx.fillText('p = '+pc(pT(),0),w-pad.r-4,F.Y(pT())-6);
+    const wsel=(M.rg.k-1)*100; dot(ctx,F.X(wsel),F.Y(pT()),5,col(EST[si].c),col('--surface'));
     if(hovRisk!=null){ const wv=Math.max(0,Math.min(wmax,hovRisk)), x=F.X(wv), a=Math.log(1+wv/100);
       line(ctx,[[x,pad.t],[x,h-pad.b]],hexA(col('--accent'),.55),1);
       const rows=[['plage ± '+f(wv,1)+' % (borne haute)']]; EST.forEach((e,i)=>{ const pr=pExit(a/sds[i]); rows.push([e.n+'  '+pc(pr),col(e.c)]); if(e.k===S.est) dot(ctx,x,F.Y(pr),3.5,col(e.c)); });
@@ -2534,7 +2577,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     ctx.textAlign='right'; ctx.fillText('risque visé p →',w-pad.r,h-3);
     line(ctx,[[F.X(0),F.Y(0)],[F.X(0.62),F.Y(0.62)]],col('--ink'),1.2,[5,4]);
     ctx.font='600 11px '+col('--f-body'); ctx.fillStyle=col('--muted'); ctx.textAlign='right'; ctx.fillText('modèle parfait',F.X(0.56)-8,F.Y(0.56)-4);
-    line(ctx,[[F.X(S.p),pad.t],[F.X(S.p),h-pad.b]],hexA(col('--accent'),.5),1,[4,3]);
+    line(ctx,[[F.X(pT()),pad.t],[F.X(pT()),h-pad.b]],hexA(col('--accent'),.5),1,[4,3]);
     EST.forEach(e=>{ const sel=e.k===S.est, pts=PCAL.map((p,i)=>[F.X(p),F.Y(cal[e.k][i])]);
       line(ctx,pts,sel?col(e.c):hexA(col(e.c),.8),sel?2.8:1.3); pts.forEach(pt=>{ if(isFinite(pt[1])) dot(ctx,pt[0],pt[1],sel?3.4:2.2,col(e.c)); }); });
     if(hovCal!=null){ const p=Math.max(0.05,Math.min(0.60,Math.round(hovCal*20)/20)), i=PCAL.findIndex(q=>Math.abs(q-p)<1e-9), x=F.X(p);
@@ -2565,44 +2608,49 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
     $('vsE').textContent='× '+f(1/(1-1/Math.sqrt(R.k)),1);
     setNum('vLamN',S.lam.toFixed(2)); $('vLamH').textContent='Poids d\'un jour divisé par deux après ≈ '+f(Math.log(.5)/Math.log(S.lam),1)+' jours (3.4).';
     setNum('vPN',Math.round(S.p*100));
+    $('vWm').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.wm)); $('vPBox').style.display=S.wm==='p'?'':'none'; $('vKBox').style.display=S.wm==='k'?'':'none';
+    $('vWmH').textContent={p:'On choisit le risque accepté p ; z vient du principe de réflexion (5.4).',k:'z = k, choisi à la main, sans lien direct avec un risque ; risque implicite : '+pc(pT(),1)+' (5.6).',t:'z = 1 : la plage tient en moyenne T jours ; risque implicite : '+pc(pT(),1)+' (5.6).'}[S.wm];
+    setNum('vKN',S.kz.toFixed(1)); { const kr=$('vK'); if(+kr.value!==S.kz) kr.value=String(S.kz); }
     { const l=$('vLam'), p=$('vP'); if(+l.value!==S.lam) l.value=String(S.lam); if(+p.value!==Math.round(S.p*100)) p.value=String(Math.round(S.p*100)); if(window.paintSliders) window.paintSliders(); }
     // backtest
     const bt=M.bt, hTxt=bt.h+(bt.h>1?' bougies':' bougie');
     const unit=bt.h>1?' bougies':' bougie';
     const mxR=Math.max(0.6,...EST.map(e=>bt.cur[e.k].r).filter(isFinite))*1.05;
     const scs=EST.map(e=>bt.cur[e.k].score).filter(isFinite), mxS=scs.length?Math.max(...scs):1;
-    $('vBtStats').innerHTML='<div class="bt-tab bt-5" role="table"><div class="bt-r bt-head" role="row"><span role="columnheader">Estimateur</span><span role="columnheader">'+(S.reb?'Plages quittées avant T':'Plages quittées')+' <em>(visé : '+pc(S.p,0)+')</em></span><span role="columnheader">Largeur moyenne</span><span role="columnheader">Temps dans la plage</span><span role="columnheader">Score d\'efficacité <em>(v2 = 1)</em></span></div>'+EST.map(e=>{
-      const c=bt.cur[e.k], best=isFinite(c.score)&&c.score===mxS&&scs.length>1, d=c.r-S.p, st=!isFinite(d)?'':Math.abs(d)<=0.05?'ok':d>0?'hi':'lo', tag={ok:'proche du risque visé',hi:'plus que prévu',lo:'moins que prévu'}[st]||'';
+    $('vBtStats').innerHTML='<div class="bt-tab bt-5" role="table"><div class="bt-r bt-head" role="row"><span role="columnheader">Estimateur</span><span role="columnheader">'+(S.reb?'Plages quittées avant T':'Plages quittées')+' <em>('+(S.wm==='p'?'visé : ':'implicite : ')+pc(pT(),0)+')</em></span><span role="columnheader">Largeur moyenne</span><span role="columnheader">Temps dans la plage</span><span role="columnheader">Score d\'efficacité <em>(v2 = 1)</em></span></div>'+EST.map(e=>{
+      const c=bt.cur[e.k], best=isFinite(c.score)&&c.score===mxS&&scs.length>1, d=c.r-pT(), st=!isFinite(d)?'':Math.abs(d)<=0.05?'ok':d>0?'hi':'lo', tag={ok:'proche du risque visé',hi:'plus que prévu',lo:'moins que prévu'}[st]||'';
       const nameCell='<span class="bt-n" role="cell"><i class="v-dot" style="background:var('+e.c+')"></i>'+e.n+'</span>';
       if(!c.nb) return '<div class="bt-r'+(e.k===S.est?' sel':'')+'" role="row">'+nameCell+'<span class="bt-empty" role="cell">'+emptyMsg(e.k)+'</span></div>';
       return '<div class="bt-r'+(e.k===S.est?' sel':'')+'" role="row">'+nameCell
-        +'<span role="cell"><em class="bt-ml">Plages quittées</em><b class="bt-v bt-'+st+'">'+pc(c.r)+'</b><span class="bt-bar"><i style="width:'+(isFinite(c.r)?Math.min(100,c.r/mxR*100):0)+'%"></i><u style="left:'+(S.p/mxR*100)+'%" title="risque visé"></u></span><small>'+(c.nb?c.out+' sur '+c.nb+' plages · '+tag:'aucune plage testable : fenêtre trop longue pour cet historique')+'</small></span>'
+        +'<span role="cell"><em class="bt-ml">Plages quittées</em><b class="bt-v bt-'+st+'">'+pc(c.r)+'</b><span class="bt-bar"><i style="width:'+(isFinite(c.r)?Math.min(100,c.r/mxR*100):0)+'%"></i><u style="left:'+(pT()/mxR*100)+'%" title="risque visé"></u></span><small>'+(c.nb?c.out+' sur '+c.nb+' plages · '+tag:'aucune plage testable : fenêtre trop longue pour cet historique')+'</small></span>'
         +'<span role="cell"><em class="bt-ml">Largeur moyenne</em><b class="bt-v">± '+f(c.width*100,1)+' %</b><small>autour du prix de départ</small></span>'
         +'<span role="cell"><em class="bt-ml">Temps dans la plage</em><b class="bt-v">'+pc(c.inside)+'</b><span class="bt-bar bt-in"><i style="width:'+(isFinite(c.inside)?c.inside*100:0)+'%"></i></span><small>des clôtures dans la plage</small></span>'
         +'<span role="cell"><em class="bt-ml">Score d\'efficacité</em><b class="bt-v'+(best?' bt-best':'')+'">'+(isFinite(c.score)?'× '+f(c.score,1):'—')+'</b><span class="bt-bar"><i style="width:'+(isFinite(c.score)?c.score/mxS*100:0)+'%"></i></span><small>'+(c.nb?(best?'meilleur score · ':'')+'liquidité × temps (6.3)':'')+'</small></span></div>'; }).join('')+'</div>';
-    $('vBtNote').textContent='Risque visé p = '+pc(S.p,0)+' · horizon '+hzName(S.hz)+' ('+hTxt+') · fenêtre '+M.w+' bougies. Chaque plage est posée à la clôture d\'un jour, avec la volatilité connue ce jour-là, puis comparée aux clôtures des '+hTxt+' suivantes : elle est quittée dès qu\'une clôture tombe hors de la plage (une mèche seule ne compte pas). « Temps dans la plage » : part des clôtures des '+hTxt+' suivantes qui tombent dans la plage, y compris après une sortie si le prix revient (la position touche alors à nouveau des frais).';
-    if(S.reb) $('vBtNote').textContent='Mode « réajuster dès la sortie » · risque visé p = '+pc(S.p,0)+' · horizon '+hzName(S.hz)+' ('+hTxt+') · fenêtre '+M.w+' bougies. On suit une seule position dans le temps : chaque plage est posée avec la volatilité connue ce jour-là ; dès qu\'une clôture tombe hors de la plage, une nouvelle plage est posée à la clôture de ce jour, sinon à la fin de l\'horizon. « Temps dans la plage » : part des clôtures de toute la période qui tombent dans la plage en cours. Avec un horizon d\'un jour, ce mode donne exactement les mêmes chiffres que l\'autre : une plage ne dure de toute façon qu\'un jour, et la suivante est posée le lendemain dans les deux cas.';
+    $('vBtNote').textContent=(S.wm==='p'?'Risque visé p = ':S.wm==='k'?'Multiple k = '+f(S.kz,1)+' (risque implicite '+'':'Temps moyen, z = 1 (risque implicite ')+pc(pT(),0)+(S.wm==='p'?'':')')+' · horizon '+hzName(S.hz)+' ('+hTxt+') · fenêtre '+M.w+' bougies. Chaque plage est posée à la clôture d\'un jour, avec la volatilité connue ce jour-là, puis comparée aux clôtures des '+hTxt+' suivantes : elle est quittée dès qu\'une clôture tombe hors de la plage (une mèche seule ne compte pas). « Temps dans la plage » : part des clôtures des '+hTxt+' suivantes qui tombent dans la plage, y compris après une sortie si le prix revient (la position touche alors à nouveau des frais).';
+    if(S.reb) $('vBtNote').textContent='Mode « réajuster dès la sortie » · '+(S.wm==='p'?'risque visé p = ':'risque implicite = ')+pc(pT(),0)+' · horizon '+hzName(S.hz)+' ('+hTxt+') · fenêtre '+M.w+' bougies. On suit une seule position dans le temps : chaque plage est posée avec la volatilité connue ce jour-là ; dès qu\'une clôture tombe hors de la plage, une nouvelle plage est posée à la clôture de ce jour, sinon à la fin de l\'horizon. « Temps dans la plage » : part des clôtures de toute la période qui tombent dans la plage en cours. Avec un horizon d\'un jour, ce mode donne exactement les mêmes chiffres que l\'autre : une plage ne dure de toute façon qu\'un jour, et la suivante est posée le lendemain dans les deux cas.';
     $('vBtNote').textContent+=' « Score d\'efficacité » : efficacité E = 1/(1 − 1/√k) de chaque plage, multipliée par ses jours dans la plage, puis divisée par la durée totale (6.3) ; une position v2, toujours active, vaut 1.';
     const nb=bt.boxes.length, ok=bt.boxes.filter(b=>b.exitDay<0).length;
     $('vBtBoxes').textContent=nb?('Plages successives de l\'estimateur '+EST.find(e=>e.k===S.est).n+' : '+ok+' tenues jusqu\'à l\'horizon (vert) et '+(nb-ok)+' quittées (rouge) sur '+nb+(S.reb?' ; après chaque sortie, la plage suivante commence le jour même.':'.')):'';
-    const en=EST.find(e=>e.k===S.est).n, za=PhiInv(1-S.p/4);
+    const en=EST.find(e=>e.k===S.est).n, za=PhiInv(1-pT()/4);
     const row=(l,e,r)=>`<div class="f-row"><span>${l}</span><span class="eq">${e} = <b>${r}</b></span></div>`;
     const gq=M.gpar, gRows=(S.est==='ga'&&gq)?[
       row('GARCH','α + β = '+f(gq.al,3)+' + '+f(gq.be,3)+'  (ω = σ_L²·(1 − α − β))', f(gq.p,3)),
+      row('Loi de Student','ν (degrés de liberté, estimé avec α et β) : plus ν est petit, plus les queues sont épaisses', f(gq.nu,2)),
       row('Long terme','σ_L = √(moyenne des r²) = √'+f(gq.vb,6), pc(Math.sqrt(gq.vb),2)+' par jour'),
       row('Demain','σ_t = √'+f(M.gv,6), pc(Math.sqrt(M.gv),2)+' par jour'),
       row('Moyenne sur T','√([T·σ_L² + (σ_t² − σ_L²)(1 − (α+β)^T)/(1 − α − β)] / T), T = '+hzSteps(), pc(M.day.ga,2)+' par jour'),
       row('Demi-vie d\'un écart','ln 0,5 / ln(α + β)', f(Math.log(.5)/Math.log(gq.p),1)+' jours')]:[];
     const hp=M.hpar, hX=M.hX, hb=M.hb, hRows=(S.est==='ha'&&hp)?[
       row('Base x','variance de chaque jour : '+(hb.base==='rv'?'somme des rendements 5 min au carré ('+hb.src+')':'Garman-Klass de la bougie'), ''),
-      row('Coefficients','β₀ ; β_j ; β_s ; β_m (moindres carrés, '+hp.m+' paires passées)', f(hp.b[0]*1e4,2)+'·10⁻⁴ ; '+f(hp.b[1],3)+' ; '+f(hp.b[2],3)+' ; '+f(hp.b[3],3)),
-      row('Moyennes','x_t ; moyenne sur '+hb.Wk+' ; moyenne sur '+hb.Mo+' bougies', f(hX[1]*1e4,2)+' ; '+f(hX[2]*1e4,2)+' ; '+f(hX[3]*1e4,2)+' (·10⁻⁴)'),
-      row('Prévision sur T','σ² = β₀ + β_j·x_t + β_s·x̄_s + β_m·x̄_m, T = '+hzSteps(), f(M.day.ha*M.day.ha*1e4,2)+'·10⁻⁴'),
+      row('Coefficients (log-HAR)','β₀ ; β_j ; β_s ; β_m (moindres carrés sur les logarithmes, '+hp.m+' paires passées)', f(hp.b[0],3)+' ; '+f(hp.b[1],3)+' ; '+f(hp.b[2],3)+' ; '+f(hp.b[3],3)),
+      row('Logarithmes','ln x_t ; ln x̄_s ('+hb.Wk+' bougies) ; ln x̄_m ('+hb.Mo+' bougies)', f(hX[1],3)+' ; '+f(hX[2],3)+' ; '+f(hX[3],3)),
+      row('Prévision en log','ŷ = β₀ + β_j·ln x_t + β_s·ln x̄_s + β_m·ln x̄_m, T = '+hzSteps(), f(hp.yh,3)),
+      row('Retour aux variances','σ² = e^(ŷ + s²/2), s² = variance des erreurs = '+f(hp.s2,3), f(M.day.ha*M.day.ha*1e4,2)+'·10⁻⁴'),
       row('σ (HAR)','√σ²', pc(M.day.ha,2)+' par jour')]:[];
     $('vFormulas').innerHTML=[...gRows,...hRows,
       row('σ ('+en+')','σ_jour × √'+s.N+' = '+f(sd,5)+' × '+f(M.sq,3), pc(sig,2)+' par an'),
       row('Horizon','s = σ·√T = '+f(sig,4)+' × √('+S.hz+'/365) = '+f(sig,4)+' × '+f(Math.sqrt(R.T),4), f(R.sd,4)),
-      row('Quantile exact','z tel que p_sortie(z) = '+pc(S.p,0)+'  (approché : Φ⁻¹(1 − p/4) = '+f(za,3)+')', f(R.z,3)),
+      (S.wm==='p'?row('Quantile exact','z tel que p_sortie(z) = '+pc(pT(),0)+'  (approché : Φ⁻¹(1 − p/4) = '+f(za,3)+')', f(R.z,3)):S.wm==='k'?row('Multiple fixe','z = k, choisi à la main (risque implicite '+pc(pT(),1)+')', f(R.z,2)):row('Temps moyen','z = 1 : on reste en moyenne T jours dans la plage (risque implicite '+pc(pT(),1)+')', '1')),
       row('Demi-largeur','a = s · z = '+f(R.sd,4)+' × '+f(R.z,3), f(R.a,4)),
       row('Facteur','k = e^a = e^'+f(R.a,4), f(R.k,4)),
       row('Borne basse','p_a = P₀ / k = '+fpx(R.P0)+' / '+f(R.k,4), fpx(R.P0/R.k)),
@@ -2646,6 +2694,8 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   $('vPool').innerHTML=D.map((p,i)=>'<button type="button" data-i="'+i+'">'+p.name+'</button>').join('');
   $('vPool').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.pool=+b.dataset.i; hovI=null; update(); });
   $('vSrc').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.src=b.dataset.s; hovI=null; update(); });
+  $('vWm').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.wm=b.dataset.m; update(); if(window.paintSliders) window.paintSliders(); });
+  $('vK').addEventListener('input',e=>{ S.kz=+e.target.value; update(); });
   $('vEst').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; S.est=b.dataset.e; update(); });
   $('vHzR').addEventListener('input',e=>{ S.hz=Math.max(1,+e.target.value); update(); });
   // cases numériques à côté des curseurs (comme dans le labo de la présentation CLMM)
@@ -2654,6 +2704,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   numIn('vLamN',v=>S.lam=Math.round(v*100)/100,0.8,()=>0.99);
   numIn('vHzN',v=>S.hz=Math.round(v),1,()=>90);
   numIn('vPN',v=>S.p=Math.round(v)/100,1,()=>60);
+  numIn('vKN',v=>S.kz=Math.round(v*10)/10,0.5,()=>4);
   $('vLam').addEventListener('input',e=>{ S.lam=+e.target.value; update(); });
   $('vWinR').addEventListener('input',e=>{ S.win=Math.max(7,+e.target.value); update(); });
   $('vReb').addEventListener('change',e=>{ S.reb=e.target.checked; update(); });
@@ -2676,22 +2727,5 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
   update();
   if(window.paintSliders) window.paintSliders();
-})();
-</script>
-
-<script>
-/* lien direct vers un chapitre (…#c3) : on réaligne la page une fois les formules et les polices en place,
-   car MathJax change la hauteur des chapitres après le premier saut du navigateur */
-(function(){
-  let user=false; ['wheel','touchstart','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>{user=true;},{passive:true,once:true}));
-  function go(){ if(user) return; const h=decodeURIComponent(location.hash||''); if(h.length<2) return;
-    let t=null; try{ t=document.getElementById(h.slice(1)); }catch(_){}
-    if(!t) return; t.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));
-    t.scrollIntoView({block:'start',behavior:'auto'}); }
-  function settle(){ go(); requestAnimationFrame(go); setTimeout(go,300); setTimeout(go,1200); }
-  const fonts=document.fonts?document.fonts.ready:Promise.resolve();
-  const mj=new Promise(r=>{ if(window.__mjReady) r(); else{ addEventListener('mathjax-ready',r,{once:true}); setTimeout(r,6000); } });
-  Promise.all([fonts,mj]).then(settle);
-  addEventListener('hashchange',()=>{ user=false; setTimeout(go,0); });
 })();
 </script>
