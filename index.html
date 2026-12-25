@@ -1054,7 +1054,7 @@ footer.site-foot.foot::before{-webkit-mask-image:linear-gradient(180deg,transpar
 .site-foot .ft-bottom{color:#fff}
 
 /* Pied de page : surtout du fond de page, le rose n'arrive que tout en bas */
-footer.site-foot.foot{background:linear-gradient(180deg,var(--bg) 0,var(--bg) 52%,color-mix(in srgb,var(--bg) 86%,transparent) 66%,color-mix(in srgb,var(--bg) 58%,transparent) 80%,color-mix(in srgb,var(--bg) 24%,transparent) 92%,color-mix(in srgb,var(--bg) 0%,transparent) 100%),radial-gradient(70% 120% at 85% 110%,var(--uni-2),transparent 65%),linear-gradient(120deg,var(--uni-1) 0%,#ff3fcf 55%,#fc5cf0 100%)!important}
+footer.site-foot.foot{background:linear-gradient(180deg,var(--bg) 0,var(--bg) 52%,color-mix(in srgb,var(--bg) 86%,transparent) 66%,color-mix(in srgb,var(--bg) 58%,transparent) 80%,color-mix(in srgb,var(--bg) 24%,transparent) 92%,color-mix(in srgb,var(--bg) 0%,transparent) 100%),radial-gradient(70% 120% at 85% 110%,var(--uni-2),transparent 65%),linear-gradient(120deg,var(--bn1,var(--uni-1)) 0%,var(--bn2,#ff3fcf) 55%,var(--bn3,#fc5cf0) 100%)!important}
 footer.site-foot.foot::before{-webkit-mask-image:radial-gradient(circle var(--fr,0px) at var(--fx,-999px) var(--fy,-999px),transparent 0,transparent 60%,#000 92%),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.5) 82%,#000 100%)!important;mask-image:radial-gradient(circle var(--fr,0px) at var(--fx,-999px) var(--fy,-999px),transparent 0,transparent 60%,#000 92%),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.5) 82%,#000 100%)!important;-webkit-mask-composite:source-in!important;mask-composite:intersect!important}
 .site-foot .ft-bottom{color:var(--ink);border-top-color:color-mix(in srgb,var(--ink) 15%,transparent)!important}
 .site-foot .ft-bottom p{color:var(--ink)!important;opacity:.85}
@@ -1215,9 +1215,9 @@ body > header::before{background-size:64px 64px}
   body > header .hero-curve{width:clamp(420px,36vw,620px);right:max(56px,calc((100vw - 1480px)/2 + 40px));bottom:auto;top:50%;transform:translateY(-46%)}
 }
 @media (max-width:640px){body > header{padding:72px max(22px,var(--pg)) 32px}}
-/* Mode sombre : bannière dans le rose clair des autres éléments (#fc72ff) */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body > header{--bn1:#fa55ec;--bn2:#fc6bfa;--bn3:#fc72ff}:root:not([data-theme="light"]) body > header > p{color:#fff;font-weight:500}}
-:root[data-theme="dark"] body > header{--bn1:#fa55ec;--bn2:#fc6bfa;--bn3:#fc72ff}
+/* Mode sombre : bannière, pied de page et titres dans le rose clair des autres éléments (#fc72ff) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(body > header,footer.site-foot){--bn1:#fa55ec;--bn2:#fc6bfa;--bn3:#fc72ff}:root:not([data-theme="light"]) :is(.prose h2,.lab-head h2,.chap-n){background-image:linear-gradient(64deg,#fc72ff,#ffa3ff)}:root:not([data-theme="light"]) body > header > p{color:#fff;font-weight:500}}
+:root[data-theme="dark"] :is(body > header,footer.site-foot){--bn1:#fa55ec;--bn2:#fc6bfa;--bn3:#fc72ff}:root[data-theme="dark"] :is(.prose h2,.lab-head h2,.chap-n){background-image:linear-gradient(64deg,#fc72ff,#ffa3ff)}
 :root[data-theme="dark"] body > header > p{color:#fff;font-weight:500}
 </style>
 
