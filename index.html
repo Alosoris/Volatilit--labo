@@ -1208,6 +1208,7 @@ button.lex-back.lex-back:hover{color:var(--accent)!important}
 body{padding-top:0!important}
 body > header{--pg:max(16px,env(safe-area-inset-left,0px));box-sizing:border-box;border-radius:0;margin:0 calc(-1*var(--pg)) 36px;min-height:min(calc(100vw/2.8),860px);justify-content:center;gap:clamp(12px,1.4vw,24px);
   padding:64px max(calc(var(--pg) + 40px),calc((100vw - 1480px)/2 + 40px)) 48px}
+body > header::before{background-size:64px 64px}
 @media (min-width:1200px){
   body > header h1{font-size:clamp(4.2rem,5.6vw,5.9rem)}
   body > header p{max-width:min(46vw,690px);font-size:clamp(1.05rem,1.25vw,1.3rem)}
@@ -2086,7 +2087,7 @@ body > header{--pg:max(16px,env(safe-area-inset-left,0px));box-sizing:border-box
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('header, footer.site-foot').forEach(function(hd){
 
     const cv=document.createElement('canvas'); cv.className='grid-fx'; cv.setAttribute('aria-hidden','true'); hd.prepend(cv);
-    const ctx=cv.getContext("2d"); const C=40, R=290; let ha=0;
+    const ctx=cv.getContext("2d"); const C=hd.matches('footer')?40:64, R=hd.matches('footer')?290:300; let ha=0;
     let W=0,H=0,cols=0,rows=0,v=[],mx=-9999,my=-9999,raf=0,active=false;
     function size(){ const r=hd.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); W=r.width; H=r.height; cv.width=W*d; cv.height=H*d; ctx.setTransform(d,0,0,d,0,0); cols=Math.ceil(W/C)+1; rows=Math.ceil(H/C)+1; v=new Float32Array(cols*rows); }
     function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
