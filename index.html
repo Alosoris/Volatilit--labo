@@ -2092,8 +2092,9 @@ body > header::before{background-size:64px 64px}
 
     const cv=document.createElement('canvas'); cv.className='grid-fx'; cv.setAttribute('aria-hidden','true'); hd.prepend(cv);
     const ctx=cv.getContext("2d"); const C=hd.matches('footer')?40:64, R=hd.matches('footer')?290:300; let ha=0;
+    const lum=document.createElement('canvas'), lx=lum.getContext('2d'); let px=null;
     let W=0,H=0,cols=0,rows=0,v=[],mx=-9999,my=-9999,raf=0,active=false;
-    function size(){ const r=hd.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); W=r.width; H=r.height; cv.width=W*d; cv.height=H*d; ctx.setTransform(d,0,0,d,0,0); cols=Math.ceil(W/C)+1; rows=Math.ceil(H/C)+1; v=new Float32Array(cols*rows); }
+    function size(){ const r=hd.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); W=r.width; H=r.height; cv.width=W*d; cv.height=H*d; ctx.setTransform(d,0,0,d,0,0); cols=Math.ceil(W/C)+1; rows=Math.ceil(H/C)+1; v=new Float32Array(cols*rows); lum.width=cols; lum.height=rows; px=lx.createImageData(cols,rows); px.data.fill(255); }
     function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
     function frame(){
       raf=0; ctx.clearRect(0,0,W,H); let alive=false;
@@ -2101,12 +2102,19 @@ body > header::before{background-size:64px 64px}
         const k=j*cols+i, cx=i*C+C/2, cy=j*C+C/2, d=Math.hypot(cx-mx,cy-my);
         let tgt=active?Math.max(0,1-d/R):0; tgt=tgt*tgt*(3-2*tgt);
         v[k]+= (tgt-v[k])*(tgt>v[k]?0.22:0.07);
-        const t=v[k]; if(t<0.01){ v[k]=0; continue; } alive=true;
-        const ins=0.7, rad=(C/2-ins)*Math.min(1,Math.pow(t,0.75)*1.12);
-        // comme Unichain : l'espace autour du carré s'éclaircit, le carré garde le rose du fond
-        ctx.fillStyle='rgba(255,255,255,'+(0.34*t).toFixed(3)+')'; ctx.fillRect(i*C+.5,j*C+.5,C,C);
-        rr(i*C+.5+ins,j*C+.5+ins,C-2*ins,C-2*ins,rad);
-        ctx.globalCompositeOperation='destination-out'; ctx.fillStyle='#000'; ctx.fill(); ctx.globalCompositeOperation='source-over';
+        if(v[k]<0.004) v[k]=0; else alive=true;
+        px.data[k*4+3]=Math.round(255*0.34*v[k]);
+      }
+      if(alive){
+        // comme Unichain : l'espace autour des carrés s'éclaircit ; un pixel par case, agrandi et lissé, donne un halo en dégradé continu
+        lx.putImageData(px,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+        ctx.drawImage(lum,.5,.5,cols*C,rows*C);
+        // les carrés arrondis gardent le rose du fond
+        const ins=0.7; ctx.globalCompositeOperation='destination-out'; ctx.fillStyle='#000';
+        for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+          rr(i*C+.5+ins,j*C+.5+ins,C-2*ins,C-2*ins,(C/2-ins)*Math.min(1,Math.pow(v[j*cols+i],0.75)*1.12)); ctx.fill();
+        }
+        ctx.globalCompositeOperation='source-over';
       }
       ha+=((active?1:0)-ha)*(active?0.22:0.07); if(ha<0.005) ha=0;
       hd.style.setProperty('--fr',(R*ha).toFixed(1)+'px'); hd.style.setProperty('--fx',mx+'px'); hd.style.setProperty('--fy',my+'px');
