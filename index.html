@@ -569,20 +569,18 @@ table.alice td,table.alice th{vertical-align:top}
 .prose .box.concret .lbl{color:var(--good)}
 .prose table.alice td:nth-child(2),.prose table.alice td:nth-child(3),.prose table.alice td:nth-child(5),.prose table.alice td:nth-child(6){white-space:nowrap}
 
-/* ===== Sommaire en verre liquide ===== */
+/* ===== Sommaire (plat, sans verre) ===== */
 @media (min-width:1200px){
-  nav.side{--mx:30%;--my:0%;position:sticky;padding:14px 10px;border-radius:24px;background:radial-gradient(360px circle at var(--mx) var(--my),var(--lg-hi),transparent 46%),linear-gradient(180deg,var(--lg-top),var(--lg-bot));-webkit-backdrop-filter:blur(22px) saturate(185%);backdrop-filter:blur(22px) saturate(185%);border:1px solid var(--lg-rim);box-shadow:inset 0 1.5px 1px -.5px var(--lg-rim),inset 0 -1.5px 1px -.5px var(--lg-edge),inset 0 0 22px var(--lg-glow),0 16px 36px -18px var(--lg-shadow),0 2px 6px -3px var(--lg-shadow)}
+  nav.side{position:sticky;padding:14px 10px}
   nav.side .side-head{padding-left:10px;border-bottom-color:var(--lg-edge)}
   nav.side > a,nav.side .subs{position:relative;z-index:1}
   nav.side > a{border-radius:14px}
   nav.side > a.cur{background:transparent;box-shadow:none}
-  nav.side > a:hover{background:rgba(255,255,255,.28)}
-  .side-ind{position:absolute;left:10px;right:10px;top:0;height:0;z-index:0;border-radius:14px;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.42));-webkit-backdrop-filter:blur(8px) saturate(200%);backdrop-filter:blur(8px) saturate(200%);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(245,15,180,.22),inset 1px 0 1px rgba(255,255,255,.5),0 6px 16px -8px rgba(140,20,105,.35);transition:transform .5s cubic-bezier(.34,1.35,.64,1),height .5s cubic-bezier(.34,1.35,.64,1),opacity .3s ease}
-  .side-ind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(60% 50% at 25% 10%,rgba(255,255,255,.65),transparent 70%);pointer-events:none}
+  nav.side > a:not(.cur):hover{background:var(--hover)}
+  nav.side > a.cur:hover{background:transparent}
+  .side-ind{position:absolute;left:10px;right:10px;top:0;height:0;z-index:0;border-radius:14px;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.34,1.35,.64,1),height .5s cubic-bezier(.34,1.35,.64,1),opacity .3s ease}
   nav.side .side-note{border-top-color:var(--lg-edge);padding-left:10px}
 }
-:root[data-theme="dark"] .side-ind{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(252,114,255,.25),0 6px 16px -8px rgba(0,0,0,.6)}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .side-ind{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 1px rgba(252,114,255,.25),0 6px 16px -8px rgba(0,0,0,.6)} }
 @media (prefers-reduced-motion:reduce){.side-ind{transition:opacity .2s linear}}
 
 /* ===== Renvois vers le lexique ===== */
@@ -878,8 +876,6 @@ nav.side a.cur,nav.side a.cur b{color:var(--mx-pk)}
 .gsl.active .gsl-lens{transform:scale(.72)}
 
 /* sommaire : reflet plus discret en mode sombre */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .side-ind::after{background:radial-gradient(60% 50% at 25% 10%,rgba(255,255,255,.10),transparent 70%)}}
-:root[data-theme="dark"] .side-ind::after{background:radial-gradient(60% 50% at 25% 10%,rgba(255,255,255,.10),transparent 70%)}
 /* exemples chiffrés : liquid glass (sans quadrillage) */
 .box.ex{--lg-top:rgba(255,255,255,.86);--lg-bot:rgba(255,255,255,.62);--lg-hi:rgba(255,255,255,.75);--lg-rim:rgba(255,255,255,.95);--lg-edge:rgba(245,15,180,.10);--lg-glow:rgba(245,15,180,.03);--lg-shadow:rgba(60,20,50,.14);--lg-nest:rgba(255,255,255,.55)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .box.ex{--lg-top:rgba(46,40,48,.60);--lg-bot:rgba(26,24,28,.40);--lg-hi:rgba(252,140,255,.14);--lg-rim:rgba(255,255,255,.12);--lg-edge:rgba(252,114,255,.20);--lg-glow:rgba(252,114,255,.08);--lg-shadow:rgba(0,0,0,.5);--lg-nest:rgba(255,255,255,.05)}}
@@ -1163,8 +1159,7 @@ nav.side .side-title{color:var(--accent)!important;font-family:"Inter Tight","In
 .bt-tab.bt-5 .bt-r{grid-template-columns:minmax(110px,1fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1fr)}
 .bt-v.bt-best{color:var(--accent)}
 .gsl-fill{background:var(--accent)!important}.math.deriv.sec:not(.open)+.f-leg{display:none}.fam-line{color:var(--muted);font-size:.95em}.hero-curve{width:440px;right:64px;bottom:40px}@media (max-width:1439px){.hero-curve{width:360px;right:44px}}@media (max-width:1299px){.hero-curve{width:300px;right:36px}}.hc-box{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.8);stroke-width:1;opacity:0;clip-path:inset(0 100% 0 0);transition:clip-path 700ms cubic-bezier(.23,1,.32,1),opacity 200ms cubic-bezier(.23,1,.32,1),fill 200ms ease}.hc-box.on{opacity:1;clip-path:inset(0 0 0 0)}.hc-box.out{fill:rgba(255,255,255,.05);stroke-dasharray:3 3}.hc-ex{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform:scale(.9);transform-box:fill-box;transform-origin:center;transition:opacity 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1)}.hc-ex.on{opacity:1;transform:none}#hcScene{transition:opacity 450ms cubic-bezier(.23,1,.32,1)}#hcScene.fade{opacity:0}#hcScene.reset *{transition:none!important}.hc-dot{transition:none}
-.lab aside.panel.lab-scroll::-webkit-scrollbar{width:6px}.lab aside.panel.lab-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}}
-.side-ind::after{display:none!important}
+.lab aside.panel.lab-scroll::-webkit-scrollbar{width:6px}.lab aside.panel.lab-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 button.lex-back.lex-back,button.lex-back.lex-back:hover{--lg-top:rgba(255,255,255,.10);--lg-bot:rgba(255,255,255,.04);--lg-hi:rgba(255,255,255,.85);--lg-rim:rgba(255,255,255,.95);--lg-edge:rgba(245,15,180,.20);--lg-glow:rgba(245,15,180,.08);--lg-shadow:rgba(140,20,105,.22);
   background:radial-gradient(160px circle at var(--mx) var(--my),var(--lg-hi),transparent 60%),linear-gradient(180deg,var(--lg-top),var(--lg-bot))!important;
   -webkit-backdrop-filter:blur(1.5px) saturate(150%) brightness(1.04)!important;backdrop-filter:blur(1.5px) saturate(150%) brightness(1.04)!important;
@@ -1912,7 +1907,7 @@ html[data-theme="dark"] footer.site-foot button.ft-top.ft-top{--lg-top:rgba(46,4
         <span class="ft-h">Le projet</span>
         <a href="https://tm-hub-phi.vercel.app/">← Tous les outils du TM</a>
         <a href="https://github.com/Alosoris/Volatilit--labo" target="_blank" rel="noopener">Code source sur GitHub ↗</a>
-        <span>Dernière mise à jour : 31 décembre 2026</span>
+        <span>Dernière mise à jour : 1er janvier 2027</span>
       </div>
       <div class="ft-col">
         <span class="ft-h">Réalisation</span>
@@ -1962,7 +1957,7 @@ html[data-theme="dark"] footer.site-foot button.ft-top.ft-top{--lg-top:rgba(46,4
   document.addEventListener('input',e=>{ if(e.target.type==='range') paintSliders(); });
   // reflet qui suit la souris sur le verre
   (function(){
-    const SEL='button:not(.theme-sw),.lex-back,.prose .math,.box,.roles div,.formulas,.obs,.stat,.gloss,.refnote,.node,.panel,.exps button,nav.side,figure.blueprint';
+    const SEL='button:not(.theme-sw),.lex-back,.prose .math,.box,.roles div,.formulas,.obs,.stat,.gloss,.refnote,.node,.panel,.exps button,figure.blueprint';
     let raf=0, ev=null;
     addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; ev=e; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; const el=ev.target.closest&&ev.target.closest(SEL); if(!el) return; const r=el.getBoundingClientRect(); el.style.setProperty('--mx',(ev.clientX-r.left)+'px'); el.style.setProperty('--my',(ev.clientY-r.top)+'px'); }); },{passive:true});
   })();
